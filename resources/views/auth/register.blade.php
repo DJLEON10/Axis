@@ -102,6 +102,8 @@
         <form method="POST" action="{{ route('register') }}">
           @csrf
 
+          <input type="hidden" name="device_token" id="device_token" value="">
+
           <div class="input-group mb-3">
             <input placeholder="Nombre" id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus style="border-radius: 20px; border-color: #3d07ff;background-color: white;">
 
@@ -204,6 +206,54 @@
         icon.classList.add("fa-eye");
       }
     }
+
+    (function () {
+      const storageKey = 'axis_gps_device_token';
+      const deviceTokenInput = document.getElementById('device_token');
+
+      function isMobileDevice() {
+        const userAgent = navigator.userAgent || '';
+        const hasMobileAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+        const hasTouch = (navigator.maxTouchPoints || 0) > 1;
+        const isCoarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+
+        return hasMobileAgent || (hasTouch && isCoarsePointer);
+      }
+
+      function getOrCreateDeviceToken() {
+        if (!isMobileDevice()) {
+          return '';
+        }
+
+        try {
+          const storedToken = localStorage.getItem(storageKey);
+
+          if (storedToken) {
+            return storedToken;
+          }
+        } catch (error) {
+        }
+
+        const token = `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+        try {
+          localStorage.setItem(storageKey, token);
+        } catch (error) {
+          try {
+            sessionStorage.setItem(storageKey, token);
+          } catch (sessionError) {
+          }
+        }
+
+        return token;
+      }
+
+      const deviceToken = getOrCreateDeviceToken();
+
+      if (deviceTokenInput) {
+        deviceTokenInput.value = deviceToken;
+      }
+    })();
   </script>
 </body>
 

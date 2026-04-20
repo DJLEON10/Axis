@@ -24,6 +24,7 @@ class RegisterController extends Controller
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'device_token' => ['nullable', 'string', 'max:120', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
     }
@@ -33,6 +34,7 @@ class RegisterController extends Controller
         return User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'device_token' => isset($data['device_token']) && trim((string) $data['device_token']) !== '' ? trim((string) $data['device_token']) : null,
             'password' => Hash::make($data['password']),
             'rol' => '0',
             'estado' => '1',

@@ -24,19 +24,26 @@ class UsuarioController extends Controller
     {
 		$search = $request->input('search');
 		$perPage = $request->input('per_page', 10);
-		$users = User::where(function ($query) use ($search) {
-			if ($search) {
-				$query->where('name', 'like', "%{$search}%")
-					  ->orWhere('email', 'like', "%{$search}%");
-			}
-		})->paginate($perPage);
+		$query = User::query()
+			->where('email', 'not like', 'gps_%@axis.local')
+			->where('name', 'not like', 'Dispositivo %');
+
+		if ($search) {
+			$query->where(function ($subQuery) use ($search) {
+				$subQuery->where('name', 'like', "%{$search}%")
+					->orWhere('email', 'like', "%{$search}%");
+			});
+		}
+
+		$users = $query->paginate($perPage);
         return view('users.index',compact('users'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
 		$users = User::all();
-		return view('users.create',compact('users'));
+		$deviceToken = $request->query('device_token');
+		return view('users.create', compact('users', 'deviceToken'));
     }
 
     public function store(UsuarioRequest $request)
@@ -63,6 +70,7 @@ class UsuarioController extends Controller
 		$user = new User();
 		$user->name = $request->input('name');
 		$user->email = $request->input('email');
+		$user->device_token = $request->filled('device_token') ? trim($request->input('device_token')) : null;
 		$user->password = Hash::make($request->input('password'));
 		$user->remember_token =  Str::random(60);
 		$user->photo = $imagename;
@@ -84,6 +92,13 @@ class UsuarioController extends Controller
 
 	public function update(Request $request, User $user)
 		{
+			$request->validate([
+				'name' => 'required|string|max:255',
+				'email' => 'required|email|unique:users,email,' . $user->id,
+				'device_token' => 'nullable|string|max:120|unique:users,device_token,' . $user->id,
+				'rol' => 'required|in:0,1',
+				'password' => 'nullable|string',
+			]);
 		
 
 		try {
@@ -121,6 +136,7 @@ class UsuarioController extends Controller
 			// Actualizar los demás campos
 			$user->name = $request->name;
 			$user->email = $request->email;
+			$user->device_token = $request->filled('device_token') ? trim($request->device_token) : null;
 			$user->rol = $request->rol;
 			$user->estado = $request->rol;
 

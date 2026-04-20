@@ -21,6 +21,8 @@
                             <form method="POST" action="{{ route('users.store') }}" enctype="multipart/form-data">
                                 @csrf
 
+                                <input type="hidden" name="device_token" id="device_token" value="{{ old('device_token', $deviceToken ?? '') }}">
+
                                 <div class="form-group">
                                     <label for="name">Nombre</label>
                                     <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus placeholder="Nombre">
@@ -38,6 +40,11 @@
 											<strong>{{ $message }}</strong>
 										</span>
 									@enderror
+                                </div>
+                                <div class="alert alert-info" style="margin-bottom: 1rem;">
+                                    <strong>ID del móvil automático:</strong>
+                                    <div id="deviceTokenPreview" style="margin-top: 6px; word-break: break-all; font-family: monospace;">Se detectará automáticamente desde este navegador del celular.</div>
+                                    <small>Si abres este formulario desde el mismo móvil que comparte la ubicación, el sistema guardará su ID sin copiar ni pegar nada.</small>
                                 </div>
                                 <div class="form-group">
                                     <label for="password">Contraseña</label>
@@ -68,6 +75,72 @@
                                     </div>
                                 </div>
                             </form>
+
+                            <script>
+                                (function() {
+                                    const deviceTokenInput = document.getElementById('device_token');
+                                    const deviceTokenPreview = document.getElementById('deviceTokenPreview');
+                                    const initialDeviceToken = @json(old('device_token', $deviceToken ?? ''));
+
+                                    function isMobileDevice() {
+                                        const userAgent = navigator.userAgent || '';
+                                        const hasMobileAgent = /Android|iPhone|iPad|iPod|Mobile/i.test(userAgent);
+                                        const hasTouch = (navigator.maxTouchPoints || 0) > 1;
+                                        const isCoarsePointer = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+
+                                        return hasMobileAgent || (hasTouch && isCoarsePointer);
+                                    }
+
+                                    function getOrCreateDeviceToken(initialToken = '') {
+                                        const storageKey = 'axis_gps_device_token';
+
+                                        if (initialToken && initialToken.trim() !== '') {
+                                            try {
+                                                localStorage.setItem(storageKey, initialToken.trim());
+                                            } catch (error) {
+                                            }
+
+                                            return initialToken.trim();
+                                        }
+
+                                        try {
+                                            const storedToken = localStorage.getItem(storageKey);
+
+                                            if (storedToken) {
+                                                return storedToken;
+                                            }
+                                        } catch (error) {
+                                        }
+
+                                        if (!isMobileDevice()) {
+                                            return '';
+                                        }
+
+                                        const token = `dev_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+                                        try {
+                                            localStorage.setItem(storageKey, token);
+                                        } catch (error) {
+                                            try {
+                                                sessionStorage.setItem(storageKey, token);
+                                            } catch (sessionError) {
+                                            }
+                                        }
+
+                                        return token;
+                                    }
+
+                                    const deviceToken = getOrCreateDeviceToken(initialDeviceToken);
+
+                                    if (deviceTokenInput && deviceToken) {
+                                        deviceTokenInput.value = deviceToken;
+                                    }
+
+                                    if (deviceTokenPreview) {
+                                        deviceTokenPreview.textContent = deviceToken || 'Abre este formulario desde el celular para generar el ID automaticamente.';
+                                    }
+                                })();
+                            </script>
                         </div>
                     </div>
                 </div>

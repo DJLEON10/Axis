@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barrio;
 use App\Models\Familiar;
 use App\Models\Habitante;
+use App\Models\Location;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,8 +28,11 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function index()
+    public function index(Request $request)
     {
+        if ($this->isMobileBrowser($request)) {
+            return redirect()->route('gps.index');
+        }
 
         $total = Habitante::count();
         $totalf = Familiar::count();
@@ -50,6 +54,13 @@ class HomeController extends Controller
             ->get()
             ->mapWithKeys(fn($b) => [$b->nombre => $b->habitantes_count]);
 
+        $activeLocations = Location::getAllActive()->map(function ($location) {
+            $location->user_name = $location->user?->name ?? 'Dispositivo';
+            $location->tracker_key = (string)($location->device_token ?: 'location:' . $location->id);
+
+            return $location;
+        });
+
         return view('home', compact(
             'totalu',
             'total',
@@ -61,8 +72,14 @@ class HomeController extends Controller
             'contador5',
             'contador6',
             'barrios',
-            'contadoresBarrios'
+            'contadoresBarrios',
+            'activeLocations'
         ));
+    }
+
+    protected function isMobileBrowser(Request $request): bool
+    {
+        return preg_match('/Android|iPhone|iPad|iPod|Mobile/i', (string) $request->userAgent()) === 1;
     }
 
 

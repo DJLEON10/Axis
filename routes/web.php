@@ -79,6 +79,23 @@ Route::resource('familiares', FamiliarController::class)->parameters([
 ]);Route::get('cambioestadofamiliar', [FamiliarController::class, 'cambioestadofamiliar'])->name('cambioestadofamiliar');
 Route::get('getFamiliares', [FamiliarController::class, 'getFamiliares'])->name('getFamiliares');
 
+// ═══════════════════════════════════════════════════════════
+// RUTAS DE LOCALIZACIÓN GPS EN TIEMPO REAL
+// ═══════════════════════════════════════════════════════════
+Route::get('gps', function () {
+	return view('gps.compartir-ubicacion');
+})->name('gps.index');
+
+Route::prefix('gps')->name('gps.')->group(function () {
+    Route::get('compartir', function () {
+        return view('gps.compartir-ubicacion');
+    })->name('compartir');
+    
+    Route::get('mapa', function () {
+        return view('gps.mapa-en-vivo');
+    })->name('mapa');
+});
+
 
 });
 

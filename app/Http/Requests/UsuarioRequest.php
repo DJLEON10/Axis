@@ -17,6 +17,7 @@ class UsuarioRequest extends FormRequest
 			return [
 				'name' => 'required',
 				'email' => 'required|email|unique:users,email',
+				'device_token' => 'nullable|string|max:120|unique:users,device_token',
 				'password' => 'required|same:confirm_password'
 			];	
 		} elseif(request()->isMethod('put')){

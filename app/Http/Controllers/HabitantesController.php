@@ -8,6 +8,7 @@ use App\Models\Pais;
 use App\Models\Comuna;
 use App\Models\TipoDocumento;
 use App\Models\Barrio;
+use App\Models\Location;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -82,14 +83,39 @@ class HabitantesController extends Controller
         $tipodocumentos = TipoDocumento::where('estado', '=', '1')->orderBy('nombre')->get();
         $comunas = Comuna::where('estado', '=', '1')->orderBy('nombre')->get();
         $barrios = Barrio::where('estado', '=', '1')->orderBy('nombre')->get();
+        $locations = Location::with('user:id,name,email')
+            ->latest('updated_at')
+            ->limit(15)
+            ->get();
 
-        return view('habitantes.create', compact('departamentos', 'tipodocumentos', 'ciudads', 'paises', 'comunas', 'barrios'));
+        $locations = $locations->map(function ($location) {
+            $location->is_recent = optional($location->updated_at)->greaterThan(now()->subMinutes(2));
+            $location->display_label = sprintf(
+                '#%s | %s | %s | %s',
+                $location->id,
+                $location->user?->name ?? 'Dispositivo',
+                optional($location->updated_at)->format('d/m/Y H:i'),
+                $location->is_recent ? 'Activa' : 'Última ubicación'
+            );
+
+            return $location;
+        });
+
+        return view('habitantes.create', compact('departamentos', 'tipodocumentos', 'ciudads', 'paises', 'comunas', 'barrios', 'locations'));
     }
 
     public function store(Request $request)
     {
         DB::beginTransaction();
         try {
+            $request->merge([
+                'id_location' => $request->filled('id_location') ? $request->id_location : null,
+            ]);
+
+            $request->validate([
+                'id_location' => 'nullable|exists:locations,id',
+            ]);
+
             $image = $request->file('image');
             $slug = Str::slug($request->nombre);
             if (isset($image)) {
@@ -112,6 +138,7 @@ class HabitantesController extends Controller
             $habitante->descripcion = $request->descripcion;
             $habitante->comuna_id = $request->comuna_id;
             $habitante->barrio_id = $request->barrio_id;
+            $habitante->id_location = $request->id_location;
             $habitante->numerodocumento = $request->numerodocumento;
             $habitante->image = $imagename;
             $habitante->estado = 1;
@@ -132,11 +159,34 @@ class HabitantesController extends Controller
 
     public function show(Habitante $habitante)
 {
-    $departamento = $habitante->ciudad->departamento;
-    $pais = $departamento->pais;
-    $tipoDocumento = $habitante->tipoDocumento;
+    $habitante->loadMissing([
+        'ciudad.departamento.pais',
+        'tipodocumento',
+        'comuna',
+        'barrio',
+        'location.user',
+    ]);
+
+    $departamento = $habitante->ciudad?->departamento;
+    $pais = $departamento?->pais;
+    $tipoDocumento = $habitante->tipodocumento;
     $comuna = $habitante->comuna;
     $barrio = $habitante->barrio;
+    $linkedLocation = $habitante->location ? [
+        'id' => $habitante->location->id,
+        'user_id' => $habitante->location->user_id,
+        'user_name' => $habitante->location->user?->name,
+        'user_email' => $habitante->location->user?->email,
+        'latitude' => (float) $habitante->location->latitude,
+        'longitude' => (float) $habitante->location->longitude,
+        'accuracy' => (float) ($habitante->location->accuracy ?? 0),
+        'speed' => (float) ($habitante->location->speed ?? 0),
+        'heading' => (float) ($habitante->location->heading ?? 0),
+        'device_name' => $habitante->location->device_name,
+        'is_active' => (bool) $habitante->location->is_active,
+        'updated_at' => optional($habitante->location->updated_at)->toIso8601String(),
+        'updated_at_human' => optional($habitante->location->updated_at)->format('d/m/Y H:i:s'),
+    ] : null;
 
     // 👇 Solo el barrio del habitante
     $geojsonBarrio = null;
@@ -150,7 +200,7 @@ class HabitantesController extends Controller
     return view('habitantes.show', compact(
         'habitante', 'departamento', 'pais',
         'tipoDocumento', 'barrio', 'comuna',
-        'geojsonBarrio'
+        'geojsonBarrio', 'linkedLocation'
     ));
 }
 
@@ -162,14 +212,36 @@ class HabitantesController extends Controller
         $ciudads = Ciudad::all();
         $comunas = Comuna::all();
         $barrios = Barrio::all();
+        $locations = Location::with('user:id,name,email')
+            ->latest('updated_at')
+            ->limit(15)
+            ->get()
+            ->map(function ($location) {
+                $location->is_recent = optional($location->updated_at)->greaterThan(now()->subMinutes(2));
+                $location->display_label = sprintf(
+                    '#%s | %s | %s | %s',
+                    $location->id,
+                    $location->user?->name ?? 'Dispositivo',
+                    optional($location->updated_at)->format('d/m/Y H:i'),
+                    $location->is_recent ? 'Activa' : 'Última ubicación'
+                );
 
+                return $location;
+            });
 
-
-        return view('habitantes.edit', compact('tipodocumentos', 'departamentos', 'ciudads', 'habitante', 'paises', 'comunas', 'barrios'));
+        return view('habitantes.edit', compact('tipodocumentos', 'departamentos', 'ciudads', 'habitante', 'paises', 'comunas', 'barrios', 'locations'));
     }
 
     public function update(Request $request, Habitante $habitante)
     {
+        $request->merge([
+            'id_location' => $request->filled('id_location') ? $request->id_location : null,
+        ]);
+
+        $request->validate([
+            'id_location' => 'nullable|exists:locations,id',
+        ]);
+
         // Verificar si se ha subido una nueva imagen
         if ($request->hasFile('image')) {
             // Obtener la nueva imagen

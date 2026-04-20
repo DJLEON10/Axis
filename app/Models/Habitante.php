@@ -13,6 +13,7 @@ class Habitante extends Model
         'ciudad_id',
         'comuna_id',   // cambia 'comuna' por 'comuna_id'
         'barrio_id',   // agrega esto
+        'id_location',
         'nombre',
         'apellido',
         'descripcion',
@@ -55,5 +56,10 @@ class Habitante extends Model
     public function barrio()
     {
         return $this->belongsTo(Barrio::class);
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class, 'id_location');
     }
 }

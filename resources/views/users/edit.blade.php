@@ -33,6 +33,16 @@
 
                                 </div>
                                 <div class="form-group">
+                                    <label for="device_token">ID del móvil</label>
+                                    <input id="device_token" type="text" name="device_token" value="{{ old('device_token', $user->device_token) }}" autocomplete="off" placeholder="Token del dispositivo" class="form-control @error('device_token') is-invalid @enderror">
+                                    <small class="form-text text-muted">Este es el token que envía el celular para que el sistema lo relacione con este usuario.</small>
+                                    @error('device_token')
+                                        <span class="invalid-feedback" role="alert">
+                                            <strong>{{ $message }}</strong>
+                                        </span>
+                                    @enderror
+                                </div>
+                                <div class="form-group">
                                     <label for="password">Nueva Contraseña (opcional)</label>
                                     <input id="password" type="password" name="password" autocomplete="new-password" placeholder="Dejar en blanco para mantener la actual">
                                 </div>

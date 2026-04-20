@@ -75,6 +75,51 @@
                                             <input type="hidden" name="current_image" value="{{ $habitante->image }}">
                                         </div>
                                 </div>
+
+                                    <div class="row">
+                                        <div class="card-header" style="background-color:#70AADB ; color:white; width:100%;">
+                                            <h4 class="title">Ubicación vinculada</h4>
+                                        </div>
+
+                                        <div class="col-lg-4 col-sm-4 col-md-4 col-xs-12">
+                                            <div class="form-group label-floating">
+                                                <label class="control-label" for="id_location">Dispositivo / ubicación vinculada</label>
+                                                <select class="form-control" name="id_location" id="id_location">
+                                                    <option value="">Sin vincular</option>
+                                                    @forelse($locations as $location)
+                                                        <option value="{{ $location->id }}" {{ (string) old('id_location', $habitante->id_location) === (string) $location->id ? 'selected' : '' }}>
+                                                            {{ $location->display_label }}
+                                                        </option>
+                                                    @empty
+                                                        <option value="">No hay ubicaciones registradas</option>
+                                                    @endforelse
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-8 col-sm-8 col-md-8 col-xs-12">
+                                            <div class="alert alert-info" style="margin-top: 26px; margin-bottom: 0;">
+                                                <strong>Ubicaciones recientes:</strong>
+                                                <div style="margin-top: 10px;">
+                                                    @forelse($locations as $location)
+                                                        <div style="padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,.08);">
+                                                            <strong>#{{ $location->id }}</strong>
+                                                            | {{ $location->user?->name ?? 'Dispositivo' }}
+                                                            | {{ optional($location->updated_at)->format('d/m/Y H:i') }}
+                                                            | <span style="font-weight: 600; color: {{ $location->is_recent ? '#16a34a' : '#b45309' }};">
+                                                                {{ $location->is_recent ? 'Activa' : 'Última ubicación' }}
+                                                            </span>
+                                                        </div>
+                                                    @empty
+                                                        <div>No hay ubicaciones registradas todavía.</div>
+                                                    @endforelse
+                                                </div>
+                                                <small style="display:block; margin-top:8px;">
+                                                    Este valor se guarda en <strong>id_location</strong> y relaciona el habitante con la ubicación del dispositivo.
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
 								
 								<div class="row">
 									<div class="card-header" style="background-color:#70AADB ; color:white">
