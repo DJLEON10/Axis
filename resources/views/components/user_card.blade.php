@@ -25,11 +25,17 @@
 
         {{-- Toggle --}}
         <div class="d-flex justify-content-center my-2">
+
+        @if(Auth::user()->rol != '0')
+
             <input data-type="habitante" data-id="{{ $habitante->id }}"
                 class="toggle-class" type="checkbox"
                 data-onstyle="success" data-offstyle="danger"
                 data-toggle="toggle" data-on="Activo" data-off="Inactivo"
                 {{ $habitante->estado ? 'checked' : '' }}>
+
+                @endif
+
         </div>
 
         {{-- Botones siempre al fondo --}}

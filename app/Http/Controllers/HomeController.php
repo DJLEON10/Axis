@@ -30,9 +30,7 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
-        if ($this->isMobileBrowser($request)) {
-            return redirect()->route('gps.index');
-        }
+        
 
         $total = Habitante::count();
         $totalf = Familiar::count();

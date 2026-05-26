@@ -1,4 +1,3 @@
-
 <div class="menusidebar">
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
@@ -18,7 +17,7 @@
                         <input class="form-control form-control-sidebar placeholder" type="search" placeholder="Buscar" aria-label="Search" style="color: white;">
                         <div class="input-group-append">
                             <button class="btn btn-sidebar">
-                            <i class="fas fa-search"></i>
+                                <i class="fas fa-search"></i>
                             </button>
                         </div>
                     </div>
@@ -101,6 +100,12 @@
                             <a href="{{ route('sliders.index') }}" class="nav-link palabritas">
                                 <i class="fas fa-images"></i>
                                 <p>Slider</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('gps.index') }}" class="nav-link">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <p>GPS en Vivo</p>
                             </a>
                         </li>
                     </ul>

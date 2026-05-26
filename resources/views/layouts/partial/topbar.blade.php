@@ -1,39 +1,59 @@
-
-<nav class="main-header navbar navbar-expand navbar-white navbar-light completo">
-    <ul class="navbar-nav" style="color: white;">
-		<li class="nav-item" style="color: white;">
-			<a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars" style="color: white;"></i></a>
-		</li>
+<nav class="main-header navbar navbar-expand navbar-dark navbar-custom completo" 
+     style="background: linear-gradient(135deg, #1a2a4a 0%, #2d4a7a 100%); padding: 0.3rem 0.8rem;">
+    
+    {{-- Botón hamburguesa --}}
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button">
+                <i class="fas fa-bars" style="color: white; font-size: 1.2rem;"></i>
+            </a>
+        </li>
     </ul>
-	<div style="color: white; margin-left: 5px;">
-	<h1 class="m-0">HBC Asistencia Humanitaria</h1>
-	</div>
-	
-    <ul class="navbar-nav ml-auto">
-		<div class="user-panel mt-2 pb-3 d-flex">
-    <div class="image">
-        @php
-        $userPhotoPath = 'uploads/users/' . Auth::user()->photo;
-        @endphp
-        @if (!empty(Auth::user()->photo) && file_exists(public_path($userPhotoPath)))
-        <img class="img-circle elevation-2" src="{{ asset($userPhotoPath) }}" alt="{{ Auth::user()->name }}" style="width: 35px; height: 35px;">
-        @else
-        <img src="{{ asset('backend/dist/img/avatar5.png') }}" class="img-circle elevation-2" style="width: 35px; height: 35px;" alt="">
-        @endif 
-      </div>
-			<div class="info" style="color:white">
-				{{ Auth::user()->name }}
-			</div>
-		</div>
-		<li class="nav-item">
-			<a class="nav-link" href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();" title="Cerrar Sesión" role="button">
-				<i class='fas fa-power-off' style='font-size:24px; color:red'></i>
-			</a>
-			<form id="logout-form" method="POST" action="{{ route('logout') }}" style="display: none">
-				@csrf
-			</form>
-		</li>
+
+    {{-- Título --}}
+    <div style="color: white; margin-left: 8px; flex: 1; min-width: 0;">
+        <h1 class="m-0" style="font-size: clamp(0.85rem, 3vw, 1.1rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            HBC Asistencia Humanitaria
+        </h1>
+    </div>
+
+    {{-- Usuario y logout --}}
+    <ul class="navbar-nav ml-auto" style="flex-direction: row; align-items: center; gap: 8px;">
+        
+        {{-- Foto y nombre --}}
+        <li class="nav-item d-flex align-items-center" style="gap: 6px;">
+            @php
+                $userPhotoPath = 'uploads/users/' . Auth::user()->photo;
+            @endphp
+            @if (!empty(Auth::user()->photo) && file_exists(public_path($userPhotoPath)))
+                <img class="img-circle elevation-2" 
+                     src="{{ asset($userPhotoPath) }}" 
+                     alt="{{ Auth::user()->name }}" 
+                     style="width: 32px; height: 32px; object-fit: cover;">
+            @else
+                <img src="{{ asset('backend/dist/img/avatar5.png') }}" 
+                     class="img-circle elevation-2" 
+                     style="width: 32px; height: 32px; object-fit: cover;" alt="">
+            @endif
+            {{-- Nombre solo visible en pantallas medianas+ --}}
+            <span class="d-none d-md-inline" style="color: white; font-size: 0.9rem;">
+                {{ Auth::user()->name }}
+            </span>
+        </li>
+
+        {{-- Botón logout --}}
+        <li class="nav-item">
+            <a class="nav-link" 
+               href="{{ route('logout') }}" 
+               onclick="event.preventDefault(); document.getElementById('logout-form').submit();" 
+               title="Cerrar Sesión" 
+               role="button"
+               style="padding: 0.4rem 0.6rem;">
+                <i class="fas fa-power-off" style="font-size: 1.3rem; color: #ff4444;"></i>
+            </a>
+            <form id="logout-form" method="POST" action="{{ route('logout') }}" style="display: none">
+                @csrf
+            </form>
+        </li>
     </ul>
 </nav>
-
-

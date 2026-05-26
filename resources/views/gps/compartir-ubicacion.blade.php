@@ -1,22 +1,34 @@
 <!doctype html>
 <html lang="es">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>AXIS - GPS</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { width: 100%; height: 100%; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             background: #f8f9fa;
             display: flex;
             flex-direction: column;
         }
+
         .navbar {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             color: white;
             padding: 0.8rem 1rem;
             display: flex;
@@ -24,14 +36,26 @@
             align-items: center;
             flex-shrink: 0;
         }
-        .navbar-brand { font-size: 1.5rem; font-weight: 700; color: white !important; margin-bottom: 0; }
-        .user-info { font-size: 0.9rem; color: white; }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white !important;
+            margin-bottom: 0;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            color: white;
+        }
+
         .content {
             flex: 1;
             padding: 1rem;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
+
         .status-box {
             padding: 1rem;
             border-radius: 12px;
@@ -40,15 +64,29 @@
             font-weight: 600;
             text-align: center;
         }
-        .status-inactive { background: #9ca3af; }
-        .status-success { background: #10b981; }
-        .status-warning { background: #f59e0b; }
-        .status-danger { background: #ef4444; }
+
+        .status-inactive {
+            background: #9ca3af;
+        }
+
+        .status-success {
+            background: #10b981;
+        }
+
+        .status-warning {
+            background: #f59e0b;
+        }
+
+        .status-danger {
+            background: #ef4444;
+        }
+
         .buttons {
             display: flex;
             gap: 0.75rem;
             margin-bottom: 1rem;
         }
+
         button {
             flex: 1;
             padding: 1rem;
@@ -59,32 +97,56 @@
             cursor: pointer;
             transition: all 0.2s;
         }
+
         .btn-start {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
+
         .btn-stop {
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             color: white;
         }
-        button:disabled { opacity: 0.5; cursor: not-allowed; }
-        button:active:not(:disabled) { transform: scale(0.98); }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
         .data-box {
             background: white;
             padding: 1rem;
             border-radius: 12px;
             margin-bottom: 1rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
+
         .data-row {
             display: flex;
             justify-content: space-between;
             padding: 0.75rem;
             border-bottom: 1px solid #e5e7eb;
         }
-        .data-row:last-child { border-bottom: none; }
-        .data-label { font-weight: 600; color: #333; }
-        .data-value { font-family: monospace; color: #667eea; text-align: right; }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .data-value {
+            font-family: monospace;
+            color: #667eea;
+            text-align: right;
+        }
+
         .info-box {
             background: #dbeafe;
             color: #1e40af;
@@ -92,21 +154,59 @@
             border-radius: 10px;
             border-left: 4px solid #1e40af;
         }
-        .info-list { list-style: none; padding-left: 0; }
-        .info-list li { padding: 0.5rem 0; }
-        .info-list li::before { content: "→ "; margin-right: 0.5rem; }
+
+        .info-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-list li {
+            padding: 0.5rem 0;
+        }
+
+        .info-list li::before {
+            content: "→ ";
+            margin-right: 0.5rem;
+        }
+
+       .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #0d6efd, #00c6ff);
+            color: white;
+            text-decoration: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            transition: all .3s ease;
+        }
+
+        .btn-home:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+            color: white;
+        }
+
+        .btn-home i {
+            font-size: 18px;
+        }
+  
     </style>
 </head>
+
 <body>
     <div class="navbar">
         <div class="navbar-brand">AXIS - GPS</div>
         <div style="display: flex; align-items: center; gap: 0.75rem;">
             <div class="user-info">{{ Auth::user()->name ?? 'Guest' }}</div>
             @auth
-                <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="margin: 0;">
-                    @csrf
-                    <button type="button" id="logoutButton" class="btn btn-sm btn-outline-light" onclick="logoutFromDevice(event)">Cerrar sesión</button>
-                </form>
+            <form id="logoutForm" method="POST" action="{{ route('logout') }}" style="margin: 0;">
+                @csrf
+                <button type="button" id="logoutButton" class="btn btn-sm btn-outline-light" onclick="logoutFromDevice(event)">Cerrar sesión</button>
+            </form>
             @endauth
         </div>
     </div>
@@ -117,6 +217,9 @@
         <div class="buttons">
             <button id="startBtn" class="btn-start" onclick="startTracking()">🎯 Iniciar</button>
             <button id="stopBtn" class="btn-stop" onclick="stopTracking()" disabled>⏹ Detener</button>
+            <a href="{{ route('home') }}?home=1" class="btn-home">
+                    <i class="fas fa-home"></i> Ir al Panel
+                </a>
         </div>
 
         <div id="dataContainer" style="display: none;">
@@ -160,6 +263,7 @@
                     <span class="data-label">✅ Actualizaciones:</span>
                     <span class="data-value" id="updateCount">0</span>
                 </div>
+               
             </div>
         </div>
 
@@ -231,7 +335,7 @@
             const timestamp = new Date().toLocaleTimeString('es-ES');
             debugLogs.unshift(`[${timestamp}] ${msg}`);
             if (debugLogs.length > MAX_DEBUG_LOGS) debugLogs.pop();
-            document.getElementById('debugLog').innerHTML = debugLogs.map(log => 
+            document.getElementById('debugLog').innerHTML = debugLogs.map(log =>
                 `<div>${log}</div>`
             ).join('');
         }
@@ -329,7 +433,7 @@
         function updateUI() {
             const statusEl = document.getElementById('status');
             const dataContainer = document.getElementById('dataContainer');
-            
+
             if (!isTracking) {
                 statusEl.className = 'status-box status-inactive';
                 statusEl.textContent = '⭕ No compartiendo ubicación (click para DEBUG)';
@@ -339,7 +443,7 @@
             } else {
                 const accuracyText = document.getElementById('accuracy').textContent;
                 const accuracy = parseFloat(accuracyText);
-                
+
                 if (isNaN(accuracy)) {
                     statusEl.className = 'status-box status-warning';
                     statusEl.textContent = '⏳ Aguardando datos GPS...';
@@ -370,7 +474,7 @@
                 updateUI();
                 return;
             }
-            
+
             if (!navigator.geolocation) {
                 addDebugLog('❌ Geolocation NO disponible');
                 showError('Tu navegador no soporta geolocalización');
@@ -398,7 +502,7 @@
                 function(position) {
                     addDebugLog('✅ Posición ACTUAL recibida');
                     handlePositionSuccess(position);
-                    
+
                     // Luego iniciar watch para actualizaciones
                     addDebugLog('👀 Iniciando watchPosition para actualizaciones...');
                     try {
@@ -430,7 +534,7 @@
 
         function handlePositionSuccess(position) {
             addDebugLog('📨 Datos GPS recibidos');
-            
+
             const coords = position.coords;
             const lat = coords.latitude.toFixed(8);
             const lon = coords.longitude.toFixed(8);
@@ -473,13 +577,13 @@
                 updateUI();
                 return;
             }
-            
+
             const messages = {
                 1: '🔒 PERMISO DENEGADO\n\n📱 iPhone:\n1. Abre Settings ⚙️\n2. Safari → Location Services\n3. Cambia esta app a "Always"\n4. Recarga esta página\n\n🤖 Android:\n1. Abre Settings\n2. Aplicaciones → Navegador\n3. Permisos → Ubicación\n4. Permite siempre',
                 2: '📍 Ubicación no disponible\n\nIntenta:\n• Estar en un lugar abierto\n• Activar GPS en ajustes\n• Desactiva "Private Browsing"\n• Espera 30-60 segundos',
                 3: '⏱️ Timeout (30 segundos)\n\nIntenta:\n• En WiFi (mejor que datos)\n• En lugar abierto\n• Vuelve a hacer clic'
             };
-            
+
             const msg = messages[error.code] || 'Error: ' + error.code + '\n' + error.message;
             showError(msg);
             isTracking = false;
@@ -488,66 +592,68 @@
 
         function sendLocationToServer(lat, lon, acc, spd, hdg) {
             addDebugLog('📤 Enviando al servidor...');
-            
+
             fetch('/api/locations/update', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': CSRF_TOKEN
-                },
-                body: JSON.stringify({
-                    latitude: lat,
-                    longitude: lon,
-                    accuracy: acc,
-                    speed: spd,
-                    heading: hdg,
-                    device_name: getDeviceType(),
-                    device_token: DEVICE_TOKEN
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
+                    },
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lon,
+                        accuracy: acc,
+                        speed: spd,
+                        heading: hdg,
+                        device_name: getDeviceType(),
+                        device_token: DEVICE_TOKEN
+                    })
                 })
-            })
-            .then(async response => {
-                const text = await response.text();
-                let payload = null;
+                .then(async response => {
+                    const text = await response.text();
+                    let payload = null;
 
-                try {
-                    payload = text ? JSON.parse(text) : null;
-                } catch (parseError) {
-                    payload = { raw: text };
-                }
-
-                if (!response.ok) {
-                    const message = payload?.error || payload?.message || payload?.raw || 'Respuesta no válida';
-                    throw new Error(`HTTP ${response.status}: ${message}`);
-                }
-
-                return payload;
-            })
-            .then(data => {
-                if (data.success) {
-                    updateCount++;
-                    document.getElementById('updateCount').textContent = updateCount;
-                    if (data.data && data.data.device_name) {
-                        addDebugLog('🛰️ Servidor registró: ' + data.data.device_name);
+                    try {
+                        payload = text ? JSON.parse(text) : null;
+                    } catch (parseError) {
+                        payload = {
+                            raw: text
+                        };
                     }
-                    addDebugLog('✅ Enviada #' + updateCount);
-                } else {
-                    addDebugLog('❌ ' + data.error);
-                }
-            })
-            .catch(err => {
-                addDebugLog('💥 Error red: ' + err.message);
-            });
+
+                    if (!response.ok) {
+                        const message = payload?.error || payload?.message || payload?.raw || 'Respuesta no válida';
+                        throw new Error(`HTTP ${response.status}: ${message}`);
+                    }
+
+                    return payload;
+                })
+                .then(data => {
+                    if (data.success) {
+                        updateCount++;
+                        document.getElementById('updateCount').textContent = updateCount;
+                        if (data.data && data.data.device_name) {
+                            addDebugLog('🛰️ Servidor registró: ' + data.data.device_name);
+                        }
+                        addDebugLog('✅ Enviada #' + updateCount);
+                    } else {
+                        addDebugLog('❌ ' + data.error);
+                    }
+                })
+                .catch(err => {
+                    addDebugLog('💥 Error red: ' + err.message);
+                });
         }
 
         function stopTracking() {
             addDebugLog('⏹ Deteniendo...');
-            
+
             if (watchId !== null) {
                 navigator.geolocation.clearWatch(watchId);
                 watchId = null;
             }
-            
+
             isTracking = false;
             updateCount = 0;
             document.getElementById('updateCount').textContent = '0';
@@ -556,18 +662,18 @@
             updateUI();
 
             return fetch('/api/locations/stop', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': CSRF_TOKEN
-                },
-                body: JSON.stringify({
-                    device_token: DEVICE_TOKEN
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': CSRF_TOKEN
+                    },
+                    body: JSON.stringify({
+                        device_token: DEVICE_TOKEN
+                    })
                 })
-            })
-            .then(r => r.json())
-            .then(data => addDebugLog('✅ Detenido'))
-            .catch(err => addDebugLog('❌ Error stop: ' + err.message));
+                .then(r => r.json())
+                .then(data => addDebugLog('✅ Detenido'))
+                .catch(err => addDebugLog('❌ Error stop: ' + err.message));
         }
 
         function logoutFromDevice(event) {
@@ -600,4 +706,5 @@
         updateUI();
     </script>
 </body>
+
 </html>
