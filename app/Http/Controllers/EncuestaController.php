@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EncuestaCaracterizacion;
 use App\Models\Habitante;
+use App\Models\EvolucionRuta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,92 @@ use Illuminate\Support\Facades\Process;
 
 class EncuestaController extends Controller
 {
+    /**
+     * Muestra el listado de todas las encuestas y rutas de IA en el sistema.
+     */
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+        $rutaFiltro = $request->input('ruta');
+        $alertaFiltro = $request->input('alerta');
+        $perPage = $request->input('per_page', 12);
+
+        $query = EncuestaCaracterizacion::with(['habitante.barrio', 'encuestador', 'profesionalDecisor'])
+            ->latest('fecha_encuesta');
+
+        if ($search) {
+            $query->whereHas('habitante', function ($q) use ($search) {
+                $q->where('nombre', 'like', "%{$search}%")
+                  ->orWhere('apellido', 'like', "%{$search}%")
+                  ->orWhere('numerodocumento', 'like', "%{$search}%");
+            });
+        }
+
+        if ($rutaFiltro && array_key_exists($rutaFiltro, EncuestaCaracterizacion::RUTAS)) {
+            $query->where('ruta_sugerida', $rutaFiltro);
+        }
+
+        if ($alertaFiltro === 'critica') {
+            $query->where(function ($q) {
+                $q->where('heridas_graves', 1)
+                  ->orWhere('alucinaciones_delirios', 1)
+                  ->orWhere('riesgo_suicida_agresividad', '>=', 2)
+                  ->orWhere('sintomas_respiratorios', 1);
+            });
+        }
+
+        $encuestas = $query->paginate($perPage);
+
+        // Estadísticas rápidas para las pestañas de filtro
+        $totalesRutas = [
+            'todas'        => EncuestaCaracterizacion::count(),
+            'medica'       => EncuestaCaracterizacion::where('ruta_sugerida', 'medica')->count(),
+            'psiquiatrica' => EncuestaCaracterizacion::where('ruta_sugerida', 'psiquiatrica')->count(),
+            'psicologica'  => EncuestaCaracterizacion::where('ruta_sugerida', 'psicologica')->count(),
+            'familiar'     => EncuestaCaracterizacion::where('ruta_sugerida', 'familiar')->count(),
+            'laboral'      => EncuestaCaracterizacion::where('ruta_sugerida', 'laboral')->count(),
+        ];
+
+        $totalCriticas = EncuestaCaracterizacion::where(function ($q) {
+            $q->where('heridas_graves', 1)
+              ->orWhere('alucinaciones_delirios', 1)
+              ->orWhere('riesgo_suicida_agresividad', '>=', 2)
+              ->orWhere('sintomas_respiratorios', 1);
+        })->count();
+
+        $rutas = EncuestaCaracterizacion::RUTAS;
+        $iconos = EncuestaCaracterizacion::ICONOS_RUTAS;
+
+        return view('encuestas.index', compact(
+            'encuestas', 'totalesRutas', 'totalCriticas', 'rutas', 'iconos', 'rutaFiltro', 'alertaFiltro'
+        ));
+    }
+
+    /**
+     * Registra un avance o nota de evolución de fase en la ruta del habitante.
+     */
+    public function storeEvolucion(Request $request, Habitante $habitante)
+    {
+        $validated = $request->validate([
+            'ruta'          => 'required|in:medica,psiquiatrica,psicologica,familiar,laboral',
+            'estado_fase'   => 'required|in:pendiente,en_proceso,completada',
+            'observaciones' => 'required|string|min:5|max:2000',
+            'encuesta_id'   => 'nullable|exists:encuestas_caracterizacion,id',
+        ]);
+
+        EvolucionRuta::create([
+            'habitante_id'        => $habitante->id,
+            'encuesta_id'         => $validated['encuesta_id'] ?? $habitante->latestEncuesta?->id,
+            'user_id'             => Auth::id(),
+            'ruta'                => $validated['ruta'],
+            'estado_fase'         => $validated['estado_fase'],
+            'observaciones'       => $validated['observaciones'],
+            'fecha_intervencion'  => now(),
+        ]);
+
+        return redirect()->back()->with('successMsg', 'Avance e intervención registrado exitosamente en la bitácora del habitante.');
+    }
+
     /**
      * Muestra el formulario para aplicar una nueva encuesta a un habitante.
      */

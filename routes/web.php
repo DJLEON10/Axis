@@ -82,11 +82,16 @@ Route::get('getFamiliares', [FamiliarController::class, 'getFamiliares'])->name(
 // ═══════════════════════════════════════════════════════════
 // ENCUESTAS DE CARACTERIZACIÓN Y MODELO DE IA
 // ═══════════════════════════════════════════════════════════
+Route::get('encuestas', [App\Http\Controllers\EncuestaController::class, 'index'])->name('encuestas.index');
 Route::get('habitantes/{habitante}/encuesta/crear', [App\Http\Controllers\EncuestaController::class, 'create'])->name('encuestas.create');
 Route::post('habitantes/{habitante}/encuesta', [App\Http\Controllers\EncuestaController::class, 'store'])->name('encuestas.store');
 Route::get('encuestas/{encuesta}', [App\Http\Controllers\EncuestaController::class, 'show'])->name('encuestas.show');
 Route::post('encuestas/{encuesta}/decidir', [App\Http\Controllers\EncuestaController::class, 'decidir'])->name('encuestas.decidir');
 Route::post('encuestas/{encuesta}/recalcular', [App\Http\Controllers\EncuestaController::class, 'recalcularIA'])->name('encuestas.recalcular');
+Route::post('habitantes/{habitante}/evolucion', [App\Http\Controllers\EncuestaController::class, 'storeEvolucion'])->name('habitantes.evolucion.store');
+Route::get('habitantes/{habitante}/imprimir', [App\Http\Controllers\HabitantesController::class, 'imprimirFicha'])->name('habitantes.imprimir');
+Route::post('habitantes/{habitante}/aprobar-proceso', [App\Http\Controllers\HabitantesController::class, 'aprobarProceso'])->name('habitantes.aprobarProceso');
+Route::post('habitantes/{habitante}/revertir-aprobacion', [App\Http\Controllers\HabitantesController::class, 'revertirAprobacion'])->name('habitantes.revertirAprobacion');
 
 // ═══════════════════════════════════════════════════════════
 // RUTAS DE LOCALIZACIÓN GPS EN TIEMPO REAL

@@ -55,21 +55,8 @@ class HabitantesController extends Controller
             ->get()
             ->mapWithKeys(fn($b) => [$b->nombre => $b->habitantes_count]);
 
-        $contador1 = Habitante::where('comuna_id', '1')->count();
-        $contador2 = Habitante::where('comuna_id', '2')->count();
-        $contador3 = Habitante::where('comuna_id', '3')->count();
-        $contador4 = Habitante::where('comuna_id', '4')->count();
-        $contador5 = Habitante::where('comuna_id', '5')->count();
-        $contador6 = Habitante::where('comuna_id', '6')->count();
-
         return view('habitantes.index', compact(
             'habitantes',
-            'contador1',
-            'contador2',
-            'contador3',
-            'contador4',
-            'contador5',
-            'contador6',
             'barrios',
             'contadoresBarrios'
         ));
@@ -169,6 +156,8 @@ class HabitantesController extends Controller
             'latestEncuesta.profesionalDecisor',
             'latestEncuesta.encuestador',
             'encuestas',
+            'evoluciones.profesional',
+            'familiares',
         ]);
 
         $departamento = $habitante->ciudad?->departamento;
@@ -178,6 +167,7 @@ class HabitantesController extends Controller
         $barrio = $habitante->barrio;
         $latestEncuesta = $habitante->latestEncuesta;
         $encuestas = $habitante->encuestas;
+        $evoluciones = $habitante->evoluciones;
         $linkedLocation = $habitante->location ? [
             'id' => $habitante->location->id,
             'user_id' => $habitante->location->user_id,
@@ -207,8 +197,32 @@ class HabitantesController extends Controller
             'habitante', 'departamento', 'pais',
             'tipoDocumento', 'barrio', 'comuna',
             'geojsonBarrio', 'linkedLocation',
-            'latestEncuesta', 'encuestas'
+            'latestEncuesta', 'encuestas', 'evoluciones'
         ));
+    }
+
+    /**
+     * Genera la vista formal lista para impresión / PDF de la Ficha Integral del Habitante.
+     */
+    public function imprimirFicha(Habitante $habitante)
+    {
+        $habitante->loadMissing([
+            'ciudad.departamento.pais',
+            'tipodocumento',
+            'comuna',
+            'barrio',
+            'familiares',
+            'location',
+            'latestEncuesta.profesionalDecisor',
+            'latestEncuesta.encuestador',
+            'evoluciones.profesional',
+            'aprobador',
+        ]);
+
+        $latestEncuesta = $habitante->latestEncuesta;
+        $evoluciones = $habitante->evoluciones;
+
+        return view('habitantes.imprimir', compact('habitante', 'latestEncuesta', 'evoluciones'));
     }
 
     public function edit(Habitante $habitante)
@@ -374,5 +388,40 @@ class HabitantesController extends Controller
         } else {
             return response()->json(['message' => 'No se encontraron barrios'], 404);
         }
+    }
+
+    /**
+     * Aprueba y certifica formalmente la culminación del 100% del proceso del habitante.
+     */
+    public function aprobarProceso(Request $request, Habitante $habitante)
+    {
+        $request->validate([
+            'observacion_aprobacion' => 'nullable|string|max:1000',
+        ]);
+
+        $habitante->proceso_aprobado = true;
+        $habitante->fecha_aprobacion = now();
+        $habitante->observacion_aprobacion = $request->input('observacion_aprobacion') 
+            ?? 'Proceso de intervención multidimensional, restablecimiento de derechos y ruta laboral culminado con éxito al 100%.';
+        $habitante->aprobado_por = Auth::id();
+        $habitante->save();
+
+        return redirect()->route('habitantes.show', $habitante->id)
+            ->with('successMsg', '¡Proceso de egreso exitoso certificado y aprobado con éxito!');
+    }
+
+    /**
+     * Revierte la aprobación de culminación (en caso de reapertura de caso o seguimiento).
+     */
+    public function revertirAprobacion(Habitante $habitante)
+    {
+        $habitante->proceso_aprobado = false;
+        $habitante->fecha_aprobacion = null;
+        $habitante->observacion_aprobacion = null;
+        $habitante->aprobado_por = null;
+        $habitante->save();
+
+        return redirect()->route('habitantes.show', $habitante->id)
+            ->with('successMsg', 'La certificación de egreso ha sido revertida. Caso reactivado para seguimiento.');
     }
 }

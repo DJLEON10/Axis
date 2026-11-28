@@ -17,6 +17,21 @@
         {{-- Nombre --}}
         <h5 class="mt-2 mb-1">{{ $habitante->nombre }} {{ $habitante->apellido }}</h5>
 
+        {{-- Estado de culminación o avance --}}
+        @if($habitante->proceso_aprobado)
+            <div class="mb-1">
+                <span class="badge badge-warning text-dark font-weight-bold shadow-sm" style="font-size: 0.78rem;">
+                    <i class="fas fa-trophy mr-1"></i>Egresado Exitoso (100%)
+                </span>
+            </div>
+        @elseif($habitante->rutas_completadas_count > 0)
+            <div class="mb-1">
+                <span class="badge badge-info font-weight-normal" style="font-size: 0.75rem;">
+                    <i class="fas fa-tasks mr-1"></i>Avance: {{ $habitante->porcentaje_avance }}% ({{ $habitante->rutas_completadas_count }}/5)
+                </span>
+            </div>
+        @endif
+
         {{-- Descripción con altura fija y scroll oculto --}}
         <p class="text-muted small flex-grow-1"
             style="overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">

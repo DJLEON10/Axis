@@ -1,4 +1,4 @@
-@if ($errors->any())
+@if (isset($errors) && $errors->any())
     @foreach ($errors->all() as $error)
         <div class="alert alert-danger">
             <button type="button" aria-hidden="true" class="close" onclick="this.parentElement.style.display='none'">×</button>

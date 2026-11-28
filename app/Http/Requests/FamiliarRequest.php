@@ -13,26 +13,22 @@ class FamiliarRequest extends FormRequest
 
     public function rules(): array
     {
-		if(request()->isMethod('post')){
-			return [
-				'habitante_id' => 'required',
-				'nombre' => 'required|:familiares,nombre|regex:/^[\pL\s\-]+$/u',
-                'parentezco' => 'required',
-				'direccion' => 'required',
-				'celular' => 'required',
-
-			];	
-		} elseif(request()->isMethod('put')){
-			return [
-				'nombre'=>'required|regex:/^[\pL\s\-]+$/u'
-			];
-		}
+        return [
+            'habitante_id' => 'required|exists:habitantes,id',
+            'nombre'       => 'required|string|max:120',
+            'parentezco'   => 'required|string|max:50',
+            'direccion'    => 'required|string|max:150',
+            'celular'      => 'required|string|max:40',
+        ];
     }
 	
-	public function attributes()
+    public function attributes()
     {
         return [
-            'habitante_id' => 'habitante'
+            'habitante_id' => 'Habitante asignado',
+            'parentezco'   => 'Parentesco',
+            'direccion'    => 'Dirección',
+            'celular'      => 'Número de celular',
         ];
     }
 }

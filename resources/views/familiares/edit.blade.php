@@ -1,92 +1,155 @@
 @extends('layouts.app')
 
-@section('title','Editar Familiar')
+@section('title', 'Editar Familiar')
 
 @section('content')
-
-<div class="content-wrapper">
-    <section class="content-header">
-		<div class="container-fluid">
-		</div>
-    </section>
-	@include('layouts.partial.msg')
-	<section class="content">
-		<div class="container-fluid">
-			<div class="row">
-				<div class="col-md-12">
-					<div class="card">
-						<div class="card-header bg-secondary">
-							<h3>@yield('title')</h3>
-						</div>
-						<form method="POST" action="{{ route('familiares.update', $familiar) }}">
-						@csrf
-							@method('PUT')
-							<div class="card-body">
-								<div class="row">
-									<div class="col-lg-6 col-sm-6 col-md-6 col-xs-12">
-										<div class="form-group label-floating">
-											<label class="control-label">Habitante <strong style="color:red;">(*)</strong></label>
-											<select class="form-control" name="habitante_id" id="habitante_id" >
-												@foreach($habitantes as $habitante)
-													<option {{ $habitante->id == $familiar->habitante->id ? 'selected' : '' }} value="{{ $habitante->id }}">{{ $habitante->nombre }}</option>
-												@endforeach
-											</select>
-										</div>
-									</div>
-									<div class="col-lg-6 col-sm-6 col-md-6 col-xs-12">
-										<div class="form-group label-floating">
-											<label class="control-label">Nombre <strong style="color:red;">(*)</strong></label>
-											<input type="text" class="form-control" name="nombre" placeholder="Por ejemplo, Norte De Santander" autocomplete="off" value="{{ $familiar->nombre }}">
-										</div>
-									</div>
-									<div class="col-lg-6 col-sm-6 col-md-6 col-xs-12">
-										<div class="form-group label-floating">
-                                            <label class="control-label">Parentezco <strong style="color:red;">(*)</strong></label>
-                                            <select class="form-control" name="parentezco" id="parentezco">
-                                                <option {{old('parentezco',$familiar->parentezco)=="Hermano"? 'selected':''}}  value="Hermano">Hermano</option>
-											    <option {{old('parentezco',$familiar->parentezco)=="Papa"? 'selected':''}}  value="Papa">Papa</option>
-                                                <option {{old('parentezco',$familiar->parentezco)=="Mama"? 'selected':''}}  value="Mama">Mama</option>
-												<option {{old('parentezco',$familiar->parentezco)=="Primo"? 'selected':''}}  value="Primo">Primo</option>
-                                                <option {{old('parentezco',$familiar->parentezco)=="Sobrino"? 'selected':''}}  value="Sobrino">Sobrino</option>
-                                                <option {{old('parentezco',$familiar->parentezco)=="Ti@"? 'selected':''}}  value="Ti@">Ti@</option>
-                                                <option {{old('parentezco',$familiar->parentezco)=="Amigo"? 'selected':''}}  value="Amigo">Amigo</option>
-                                                <option {{old('parentezco',$familiar->parentezco)=="Otro"? 'selected':''}}  value="Otro">Otro</option>
-
-										    </select>
-                                        </div>
-									</div>
-									<div class="col-lg-6 col-sm-6 col-md-6 col-xs-12">
-										<div class="form-group label-floating">
-											<label class="control-label">direccion <strong style="color:red;">(*)</strong></label>
-											<input type="text" class="form-control" name="direccion" placeholder="Por ejemplo, kdx ----" autocomplete="off" value="{{ $familiar->direccion }}">
-										</div>
-										<div class="form-group label-floating">
-											<label class="control-label">celular <strong style="color:red;">(*)</strong> </label>
-											<input type="text" class="form-control" name="celular" placeholder="Por ejemplo, 368456987" autocomplete="off" value="{{ $familiar->celular }}">
-										</div>
-									</div>
-								</div>
-								<input type="hidden" class="form-control" name="registradopor" value="{{ Auth::user()->id }}">
-							</div>
-							<div class="card-footer">
-								<div class="row">
-									<div class="col-lg-2 col-xs-4">
-										<button type="submit" class="btn btn-primary btn-block btn-flat">Registrar</button>
-									</div>
-									<div class="col-lg-2 col-xs-4">
-										<a href="{{ route('familiares.index') }}" class="btn btn-danger btn-block btn-flat">Atras</a>
-									</div>
-								</div>
-							</div>
-						</form>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
+<div class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1 class="m-0 text-dark">
+                    <i class="fas fa-edit text-primary mr-2"></i>Editar Familiar: {{ $familiar->nombre }}
+                </h1>
+            </div>
+            <div class="col-sm-6 text-right">
+                <a href="{{ route('familiares.index') }}" class="btn btn-outline-secondary shadow-sm">
+                    <i class="fas fa-arrow-left mr-1"></i> Volver al Listado
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
+
+<section class="content">
+    <div class="container-fluid">
+        @include('layouts.partial.msg')
+
+        <div class="card card-outline card-primary shadow-sm" style="border-radius: 12px;">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title font-weight-bold text-muted mb-0">
+                    <i class="fas fa-user-edit mr-2 text-primary"></i>Actualizar Información del Contacto
+                </h5>
+            </div>
+
+            <form method="POST" action="{{ route('familiares.update', $familiar) }}">
+                @csrf
+                @method('PUT')
+                <div class="card-body">
+                    <div class="row">
+                        {{-- Habitante --}}
+                        <div class="col-md-6 col-12 mb-3">
+                            <div class="form-group">
+                                <label class="font-weight-bold" for="habitante_id">
+                                    <i class="fas fa-user text-primary mr-1"></i>Habitante de Calle Vinculado <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-control select2 @error('habitante_id') is-invalid @enderror" name="habitante_id" id="habitante_id" required>
+                                    @foreach($habitantes as $habitante)
+                                        <option value="{{ $habitante->id }}" 
+                                            {{ old('habitante_id', $familiar->habitante_id) == $habitante->id ? 'selected' : '' }}>
+                                            {{ $habitante->nombre }} {{ $habitante->apellido }} (Doc: {{ $habitante->numerodocumento ?? 'S/D' }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('habitante_id')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Nombre del familiar --}}
+                        <div class="col-md-6 col-12 mb-3">
+                            <div class="form-group">
+                                <label class="font-weight-bold" for="nombre">
+                                    <i class="fas fa-user-tag text-info mr-1"></i>Nombre Completo del Familiar <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control @error('nombre') is-invalid @enderror" 
+                                           name="nombre" id="nombre" placeholder="Nombre completo" 
+                                           autocomplete="off" value="{{ old('nombre', $familiar->nombre) }}" required>
+                                    @error('nombre')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Parentesco --}}
+                        <div class="col-md-4 col-12 mb-3">
+                            <div class="form-group">
+                                <label class="font-weight-bold" for="parentezco">
+                                    <i class="fas fa-heart text-danger mr-1"></i>Parentesco / Vínculo <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-control @error('parentezco') is-invalid @enderror" name="parentezco" id="parentezco" required>
+                                    @php
+                                        $parentescos = ['Madre', 'Padre', 'Hermano/a', 'Hijo/a', 'Cónyuge/Pareja', 'Tío/a', 'Primo/a', 'Sobrino/a', 'Abuelo/a', 'Amigo/a Cercano', 'Otro'];
+                                    @endphp
+                                    @foreach($parentescos as $p)
+                                        <option value="{{ $p }}" {{ old('parentezco', $familiar->parentezco) == $p ? 'selected' : '' }}>{{ $p }}</option>
+                                    @endforeach
+                                </select>
+                                @error('parentezco')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        {{-- Teléfono Celular --}}
+                        <div class="col-md-4 col-12 mb-3">
+                            <div class="form-group">
+                                <label class="font-weight-bold" for="celular">
+                                    <i class="fas fa-phone-alt text-success mr-1"></i>Teléfono Celular <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control @error('celular') is-invalid @enderror" 
+                                           name="celular" id="celular" placeholder="Ej. 3101234567" 
+                                           autocomplete="off" value="{{ old('celular', $familiar->celular) }}" required>
+                                    @error('celular')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Dirección --}}
+                        <div class="col-md-4 col-12 mb-3">
+                            <div class="form-group">
+                                <label class="font-weight-bold" for="direccion">
+                                    <i class="fas fa-map-marker-alt text-danger mr-1"></i>Dirección / Residencia <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                    </div>
+                                    <input type="text" class="form-control @error('direccion') is-invalid @enderror" 
+                                           name="direccion" id="direccion" placeholder="Dirección de residencia" 
+                                           autocomplete="off" value="{{ old('direccion', $familiar->direccion) }}" required>
+                                    @error('direccion')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light py-3">
+                    <div class="d-flex justify-content-end" style="gap: 10px;">
+                        <a href="{{ route('familiares.index') }}" class="btn btn-secondary px-4">
+                            <i class="fas fa-times mr-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                            <i class="fas fa-sync-alt mr-1"></i> Actualizar Familiar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
 @endsection
-
-@push('scripts')
-
-@endpush

@@ -198,17 +198,171 @@
                     </div>
                 </div>
                 <div class="col-lg-3 col-6">
-                    <div class="small-box card-red targeticas">
+                    <div class="small-box card-red targeticas" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;">
                         <div class="inner">
-                            <h3>6</h3>
-                            <p>Comunas tratadas</p>
+                            <h3>{{ $totalEncuestas }} <span style="font-size: 1.1rem; font-weight: normal;">({{ $coberturaEncuestas }}%)</span></h3>
+                            <p>Caracterizaciones con IA</p>
                         </div>
-                        <div class="icon"><i class="ion ion-pie-graph"></i></div>
+                        <div class="icon"><i class="fas fa-robot"></i></div>
                         <div style="display:flex;">
-                            <a href="home" class="small-box-footer stat-info-btn">Mas informacion <i class="fas fa-arrow-circle-right"></i></a>
+                            <a href="{{ route('encuestas.index') }}" class="small-box-footer stat-info-btn">Ver Observatorio IA <i class="fas fa-arrow-circle-right"></i></a>
                             <svg class="stat-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50">
                                 <path d="M0,45 L10,40 L20,35 L30,25 L40,30 L50,20 L60,15 L70,10 L80,15 L90,5 L100,10" fill="none" stroke="#fff" stroke-width="2"/>
                             </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ── Banner de Éxito e Impacto Institucional (100% Culminados) ── --}}
+            <div class="card mb-4 shadow-sm border-0" style="border-radius: 12px; background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #3b82f6 100%); color: white;">
+                <div class="card-body p-3 p-md-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center mr-3 shadow"
+                                     style="width: 55px; height: 55px; min-width: 55px; font-size: 1.6rem;">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-weight-bold mb-1">
+                                        Impacto Social: {{ $totalEgresados }} Habitantes con Proceso Culminado al 100%
+                                    </h4>
+                                    <p class="mb-0 text-white-50 small">
+                                        Beneficiarios que completaron todas sus fases multidimensionales (Médica, Psiquiátrica, Psicológica, Familiar y Laboral) con certificación formal de egreso.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                            <div class="d-inline-block text-center bg-white text-dark py-2 px-3 rounded shadow-sm">
+                                <span class="d-block text-muted small font-weight-bold">Tasa de Reinserción</span>
+                                <span class="h4 font-weight-bold text-success mb-0">{{ $tasaExito }}%</span>
+                            </div>
+                            <a href="{{ route('habitantes.index') }}" class="btn btn-warning btn-sm font-weight-bold ml-2 shadow-sm text-dark">
+                                <i class="fas fa-users mr-1"></i> Ver Casos
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ═══════════════════════════════════════════════════════════ --}}
+            {{-- ── OBSERVATORIO DE SALUD PÚBLICA Y RUTAS DE ATENCIÓN IA ── --}}
+            {{-- ═══════════════════════════════════════════════════════════ --}}
+            <div class="row mb-4">
+                {{-- Distribución de Rutas --}}
+                <div class="col-lg-7 mb-3 mb-lg-0">
+                    <div class="card h-100 shadow-sm" style="border-radius:12px; border:none; overflow:hidden;">
+                        <div class="card-header bg-white border-0 pt-3 pb-1 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="card-title font-weight-bold text-dark mb-0">
+                                    <i class="fas fa-brain text-warning mr-2"></i>Observatorio de Rutas de Inserción Social
+                                </h3>
+                                <p class="text-muted small mb-0 mt-1">1.ª Fase Prioritaria sugerida por el modelo de IA para los habitantes evaluados</p>
+                            </div>
+                            <a href="{{ route('encuestas.index') }}" class="btn btn-outline-primary btn-xs font-weight-bold">Ver Detalles</a>
+                        </div>
+                        <div class="card-body pt-2 pb-3">
+                            @php
+                                $totalRutasSuma = array_sum($rutasDistribucion) ?: 1;
+                            @endphp
+
+                            {{-- Médica --}}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small font-weight-bold mb-1">
+                                    <span class="text-danger"><i class="fas fa-heartbeat mr-1"></i> Atención Médica y Salud Física</span>
+                                    <span>{{ $rutasDistribucion['medica'] }} casos ({{ round(($rutasDistribucion['medica'] / $totalRutasSuma) * 100) }}%)</span>
+                                </div>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar bg-danger" style="width: {{ round(($rutasDistribucion['medica'] / $totalRutasSuma) * 100) }}%"></div>
+                                </div>
+                            </div>
+
+                            {{-- Psiquiátrica --}}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small font-weight-bold mb-1">
+                                    <span class="text-warning" style="color: #b37400 !important;"><i class="fas fa-brain mr-1"></i> Atención Psiquiátrica y Adicciones</span>
+                                    <span>{{ $rutasDistribucion['psiquiatrica'] }} casos ({{ round(($rutasDistribucion['psiquiatrica'] / $totalRutasSuma) * 100) }}%)</span>
+                                </div>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar bg-warning" style="width: {{ round(($rutasDistribucion['psiquiatrica'] / $totalRutasSuma) * 100) }}%"></div>
+                                </div>
+                            </div>
+
+                            {{-- Psicológica --}}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small font-weight-bold mb-1">
+                                    <span class="text-info"><i class="fas fa-comments mr-1"></i> Atención Psicológica y Emocional</span>
+                                    <span>{{ $rutasDistribucion['psicologica'] }} casos ({{ round(($rutasDistribucion['psicologica'] / $totalRutasSuma) * 100) }}%)</span>
+                                </div>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar bg-info" style="width: {{ round(($rutasDistribucion['psicologica'] / $totalRutasSuma) * 100) }}%"></div>
+                                </div>
+                            </div>
+
+                            {{-- Familiar --}}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between small font-weight-bold mb-1">
+                                    <span class="text-primary"><i class="fas fa-users mr-1"></i> Revinculación y Apoyo Familiar</span>
+                                    <span>{{ $rutasDistribucion['familiar'] }} casos ({{ round(($rutasDistribucion['familiar'] / $totalRutasSuma) * 100) }}%)</span>
+                                </div>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ round(($rutasDistribucion['familiar'] / $totalRutasSuma) * 100) }}%"></div>
+                                </div>
+                            </div>
+
+                            {{-- Laboral --}}
+                            <div class="mb-1">
+                                <div class="d-flex justify-content-between small font-weight-bold mb-1">
+                                    <span class="text-success"><i class="fas fa-briefcase mr-1"></i> Capacitación e Inserción Laboral</span>
+                                    <span>{{ $rutasDistribucion['laboral'] }} casos ({{ round(($rutasDistribucion['laboral'] / $totalRutasSuma) * 100) }}%)</span>
+                                </div>
+                                <div class="progress" style="height: 8px; border-radius: 4px;">
+                                    <div class="progress-bar bg-success" style="width: {{ round(($rutasDistribucion['laboral'] / $totalRutasSuma) * 100) }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Radar de Alertas Epidemiológicas --}}
+                <div class="col-lg-5">
+                    <div class="card h-100 shadow-sm" style="border-radius:12px; border:none; overflow:hidden;">
+                        <div class="card-header bg-white border-0 pt-3 pb-1">
+                            <h3 class="card-title font-weight-bold text-dark mb-0">
+                                <i class="fas fa-radiation-alt text-danger mr-2"></i>Radar de Alertas Epidemiológicas y Clínicas
+                            </h3>
+                            <p class="text-muted small mb-0 mt-1">Casos detectados en calle con necesidad de intervención prioritaria</p>
+                        </div>
+                        <div class="card-body pt-2 pb-3">
+                            <ul class="list-group list-group-flush small">
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                    <span><i class="fas fa-lungs text-danger mr-2"></i> Sospecha de Tuberculosis (Tos > 15 días)</span>
+                                    <span class="badge badge-pill badge-danger font-weight-bold">{{ $alertasCriticas['tbc'] }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                    <span><i class="fas fa-band-aid text-warning mr-2"></i> Heridas abiertas / Infecciones activas</span>
+                                    <span class="badge badge-pill badge-warning font-weight-bold" style="color:#b37400;">{{ $alertasCriticas['heridas'] }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                    <span><i class="fas fa-head-side-virus text-purple mr-2"></i> Episodio psicótico activo / Alucinaciones</span>
+                                    <span class="badge badge-pill badge-danger font-weight-bold">{{ $alertasCriticas['psicosis'] }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                    <span><i class="fas fa-exclamation-triangle text-danger mr-2"></i> Riesgo suicida / Agresividad severa</span>
+                                    <span class="badge badge-pill badge-danger font-weight-bold">{{ $alertasCriticas['suicida_agresivo'] }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-2">
+                                    <span><i class="fas fa-tint-slash text-info mr-2"></i> Síndrome de abstinencia severo</span>
+                                    <span class="badge badge-pill badge-info font-weight-bold">{{ $alertasCriticas['abstinencia'] }}</span>
+                                </li>
+                            </ul>
+                            <div class="mt-3 text-center">
+                                <a href="{{ route('encuestas.index', ['alerta' => 'critica']) }}" class="btn btn-outline-danger btn-sm btn-block font-weight-bold">
+                                    <i class="fas fa-filter mr-1"></i> Filtrar Habitantes en Alerta Crítica
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

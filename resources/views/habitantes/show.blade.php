@@ -17,11 +17,16 @@
                 <div class="col-md-12">
                     <div class="card">
 
-                        <div class="card-header bg-secondary d-flex justify-content-between align-items-center">
+                        <div class="card-header bg-secondary d-flex justify-content-between align-items-center flex-wrap">
                             <h3 class="mb-0">@yield('title')</h3>
-                            <a href="{{ route('encuestas.create', $habitante->id) }}" class="btn btn-warning font-weight-bold shadow-sm">
-                                <i class="fas fa-robot mr-1"></i> {{ isset($latestEncuesta) && $latestEncuesta ? 'Re-evaluar Ruta IA' : 'Encuesta / Ruta IA' }}
-                            </a>
+                            <div class="mt-2 mt-md-0">
+                                <a href="{{ route('habitantes.imprimir', $habitante->id) }}" target="_blank" class="btn btn-light btn-sm font-weight-bold shadow-sm mr-2">
+                                    <i class="fas fa-print text-primary mr-1"></i> Imprimir Ficha PDF
+                                </a>
+                                <a href="{{ route('encuestas.create', $habitante->id) }}" class="btn btn-warning btn-sm font-weight-bold shadow-sm">
+                                    <i class="fas fa-robot mr-1"></i> {{ isset($latestEncuesta) && $latestEncuesta ? 'Re-evaluar Ruta IA' : 'Encuesta / Ruta IA' }}
+                                </a>
+                            </div>
                         </div>
 
                         <div class="card-body">
@@ -75,7 +80,7 @@
                                     </div>
                                 </div>
 
-                                @if($linkedLocation)
+                                @if(!empty($linkedLocation))
                                 <div class="col-12">
                                     <div class="card mt-2" style="border: 1px solid #bfe3ff; background: #f8fbff;">
                                         <div class="card-header" style="background-color:#d9efff; color:#0f4c81; font-weight: 700;">
@@ -176,6 +181,74 @@
                                                     $iconos = \App\Models\EncuestaCaracterizacion::ICONOS_RUTAS;
                                                 @endphp
 
+                                                {{-- ══ CERTIFICACIÓN DE PROCESO CULMINADO AL 100% (EGRESO EXITOSO) ══ --}}
+                                                @if($habitante->proceso_aprobado)
+                                                    <div class="alert alert-warning border-warning shadow-sm p-3 mb-4" style="background: linear-gradient(135deg, #fff9e6 0%, #fff1c2 100%); border-left: 6px solid #f39c12 !important; border-radius: 8px;">
+                                                        <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                                            <div>
+                                                                <h4 class="font-weight-bold text-dark mb-1">
+                                                                    <i class="fas fa-trophy text-warning mr-2"></i>¡PROCESO CULMINADO Y APROBADO CON ÉXITO! (100%)
+                                                                </h4>
+                                                                <p class="mb-1 text-dark">
+                                                                    <span class="badge badge-success px-2 py-1"><i class="fas fa-check-double mr-1"></i>Egresado / Reinserción Social Certificada</span>
+                                                                    &nbsp;·&nbsp;
+                                                                    <strong>Aprobado por:</strong> {{ $habitante->aprobador?->name ?? 'Equipo Interdisciplinario' }}
+                                                                    &nbsp;·&nbsp;
+                                                                    <strong>Fecha:</strong> {{ optional($habitante->fecha_aprobacion)->format('d/m/Y h:i A') }}
+                                                                </p>
+                                                                @if($habitante->observacion_aprobacion)
+                                                                    <p class="mb-0 text-muted font-italic small mt-2">
+                                                                        <i class="fas fa-quote-left mr-1 text-warning"></i>{{ $habitante->observacion_aprobacion }}
+                                                                    </p>
+                                                                @endif
+                                                            </div>
+                                                            <div class="mt-2 mt-md-0 d-flex" style="gap: 8px;">
+                                                                <a href="{{ route('habitantes.imprimir', $habitante->id) }}" target="_blank" class="btn btn-warning btn-sm font-weight-bold shadow-sm text-dark">
+                                                                    <i class="fas fa-certificate mr-1"></i> Ficha con Certificado de Egreso
+                                                                </a>
+                                                                @if(Auth::user()->isAdmin())
+                                                                    <form action="{{ route('habitantes.revertirAprobacion', $habitante->id) }}" method="POST" onsubmit="return confirm('¿Seguro de revertir la aprobación para reactivar seguimiento?');">
+                                                                        @csrf
+                                                                        <button type="submit" class="btn btn-outline-secondary btn-sm" title="Revertir aprobación y reactivar seguimiento">
+                                                                            <i class="fas fa-undo"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @else
+                                                    {{-- BARRA DE AVANCE GLOBAL DEL CASO --}}
+                                                    <div class="card p-3 mb-4 border shadow-none" style="background: #fdfefe; border-radius: 8px;">
+                                                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+                                                            <div>
+                                                                <span class="text-uppercase small font-weight-bold text-muted">Avance del Plan de Inserción:</span>
+                                                                <h5 class="mb-0 font-weight-bold text-dark">
+                                                                    {{ $habitante->rutas_completadas_count }} de 5 Rutas Completadas ({{ $habitante->porcentaje_avance }}%)
+                                                                </h5>
+                                                            </div>
+                                                            <div>
+                                                                @if($habitante->rutas_completadas_count == 5 || Auth::user()->isAdmin())
+                                                                    <button type="button" class="btn btn-success btn-sm font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalAprobarProceso">
+                                                                        <i class="fas fa-award mr-1"></i> Aprobar y Certificar Egreso Exitoso (100%)
+                                                                    </button>
+                                                                @else
+                                                                    <span class="badge badge-light border text-muted px-2 py-1">
+                                                                        <i class="fas fa-lock mr-1"></i> Requiere completar las 5 rutas para certificar egreso
+                                                                    </span>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                        <div class="progress" style="height: 12px; border-radius: 6px;">
+                                                            <div class="progress-bar {{ $habitante->porcentaje_avance == 100 ? 'bg-success' : 'bg-primary' }} progress-bar-striped progress-bar-animated"
+                                                                 role="progressbar" style="width: {{ max(4, $habitante->porcentaje_avance) }}%"
+                                                                 aria-valuenow="{{ $habitante->porcentaje_avance }}" aria-valuemin="0" aria-valuemax="100">
+                                                                {{ $habitante->porcentaje_avance }}%
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+
                                                 {{-- Alertas críticas si existen --}}
                                                 @if(!empty($p['alertas']))
                                                     @foreach ($p['alertas'] as $a)
@@ -234,23 +307,38 @@
                                                         @php
                                                             $urgencia = round(($p['probabilidades'][$rKey] ?? 0) * 100);
                                                             $isFirst = ($idx === 0);
+                                                            $ultimaEv = $evoluciones->firstWhere('ruta', $rKey);
+                                                            $estadoFase = $ultimaEv?->estado_fase ?? 'pendiente';
                                                         @endphp
                                                         <div class="col-md mb-2">
                                                             <div class="card h-100 text-center border {{ $isFirst ? 'border-primary' : 'border-light' }} shadow-none" style="background: {{ $isFirst ? '#f4f8ff' : '#fafafa' }};">
-                                                                <div class="card-body p-2">
-                                                                    <div class="badge {{ $isFirst ? 'badge-primary' : 'badge-secondary' }} mb-2">
-                                                                        Paso {{ $idx + 1 }}
+                                                                <div class="card-body p-2 d-flex flex-column justify-content-between">
+                                                                    <div>
+                                                                        <div class="badge {{ $isFirst ? 'badge-primary' : 'badge-secondary' }} mb-2">
+                                                                            Paso {{ $idx + 1 }}
+                                                                        </div>
+                                                                        <div class="mb-1" style="font-size: 1.5rem;">
+                                                                            <i class="{{ $iconos[$rKey] ?? 'fas fa-circle' }}"></i>
+                                                                        </div>
+                                                                        <strong style="font-size: 0.85rem; display: block; min-height: 38px;">
+                                                                            {{ $rutas[$rKey] ?? ucfirst($rKey) }}
+                                                                        </strong>
                                                                     </div>
-                                                                    <div class="mb-1" style="font-size: 1.5rem;">
-                                                                        <i class="{{ $iconos[$rKey] ?? 'fas fa-circle' }}"></i>
+                                                                    <div>
+                                                                        <div class="progress mt-2 mb-1" style="height: 4px;">
+                                                                            <div class="progress-bar {{ $isFirst ? 'bg-primary' : 'bg-info' }}" style="width: {{ max(10, $urgencia) }}%"></div>
+                                                                        </div>
+                                                                        <small class="text-muted d-block">{{ $urgencia }}% urgencia</small>
+                                                                        <div class="mt-2">
+                                                                            @if($estadoFase === 'completada')
+                                                                                <span class="badge badge-success p-1" style="font-size: 0.72rem;"><i class="fas fa-check-circle mr-1"></i>Completada</span>
+                                                                            @elseif($estadoFase === 'en_proceso')
+                                                                                <span class="badge badge-primary p-1" style="font-size: 0.72rem;"><i class="fas fa-spinner fa-spin mr-1"></i>En Curso</span>
+                                                                            @else
+                                                                                <span class="badge badge-light border text-muted p-1" style="font-size: 0.72rem;"><i class="far fa-clock mr-1"></i>Pendiente</span>
+                                                                            @endif
+                                                                        </div>
                                                                     </div>
-                                                                    <strong style="font-size: 0.85rem; display: block; min-height: 38px;">
-                                                                        {{ $rutas[$rKey] ?? ucfirst($rKey) }}
-                                                                    </strong>
-                                                                    <div class="progress mt-2 mb-1" style="height: 4px;">
-                                                                        <div class="progress-bar {{ $isFirst ? 'bg-primary' : 'bg-info' }}" style="width: {{ max(10, $urgencia) }}%"></div>
-                                                                    </div>
-                                                                    <small class="text-muted">{{ $urgencia }}% urgencia</small>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -262,9 +350,55 @@
                                                     @endforeach
                                                 </div>
 
+                                                {{-- ══ BITÁCORA DE INTERVENCIONES Y AVANCE DE FASES ══ --}}
+                                                <div class="card mt-4 border shadow-none" style="background: #fafcff; border-radius: 8px;">
+                                                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+                                                        <h6 class="font-weight-bold mb-0 text-dark">
+                                                            <i class="fas fa-notes-medical text-primary mr-1"></i> Bitácora de Intervenciones y Avance de Fases
+                                                        </h6>
+                                                        <button type="button" class="btn btn-outline-success btn-xs font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalEvolucion">
+                                                            <i class="fas fa-plus mr-1"></i> Registrar Intervención / Avance
+                                                        </button>
+                                                    </div>
+                                                    <div class="card-body p-3">
+                                                        @if($evoluciones->isEmpty())
+                                                            <p class="text-muted small mb-0">
+                                                                <i class="fas fa-info-circle mr-1 text-info"></i> Aún no se han registrado notas de seguimiento para este habitante.
+                                                                Haz clic en <strong>"Registrar Intervención / Avance"</strong> para documentar atenciones médicas, desintoxicación, revinculación familiar o avances laborales.
+                                                            </p>
+                                                        @else
+                                                            <div class="timeline timeline-inverse mb-0" style="font-size: 0.88rem;">
+                                                                @foreach($evoluciones as $ev)
+                                                                    <div>
+                                                                        <i class="{{ $ev->icono_ruta }} bg-white" style="border: 1px solid #ced4da;"></i>
+                                                                        <div class="timeline-item shadow-none border">
+                                                                            <span class="time small text-muted"><i class="fas fa-clock mr-1"></i>{{ $ev->fecha_intervencion->format('d/m/Y H:i') }}</span>
+                                                                            <h3 class="timeline-header font-weight-bold" style="font-size: 0.95rem;">
+                                                                                <span class="text-primary">{{ $ev->nombre_ruta }}</span> &nbsp;—&nbsp;
+                                                                                @if($ev->estado_fase === 'completada')
+                                                                                    <span class="badge badge-success"><i class="fas fa-check mr-1"></i>Completada</span>
+                                                                                @elseif($ev->estado_fase === 'en_proceso')
+                                                                                    <span class="badge badge-primary"><i class="fas fa-spinner fa-spin mr-1"></i>En Progreso</span>
+                                                                                @else
+                                                                                    <span class="badge badge-secondary">Pendiente</span>
+                                                                                @endif
+                                                                                <span class="font-weight-normal text-muted small ml-1">por {{ $ev->profesional?->name ?? 'Profesional' }}</span>
+                                                                            </h3>
+                                                                            <div class="timeline-body py-2 text-dark">
+                                                                                {{ $ev->observaciones }}
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                @endforeach
+                                                                <div><i class="fas fa-check-circle bg-gray"></i></div>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                </div>
+
                                                 <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                                                     <small class="text-muted">
-                                                        <i class="fas fa-history mr-1"></i> Total de valoraciones realizadas a este habitante: <strong>{{ $encuestas->count() }}</strong>
+                                                        <i class="fas fa-history mr-1"></i> Total de valoraciones de IA: <strong>{{ $encuestas->count() }}</strong> · Intervenciones en bitácora: <strong>{{ $evoluciones->count() }}</strong>
                                                     </small>
                                                     <a href="{{ route('encuestas.show', $latestEncuesta->id) }}" class="btn btn-info btn-sm">
                                                         <i class="fas fa-file-medical-alt mr-1"></i> Ver Informe Completo de la IA
@@ -328,7 +462,7 @@
                                     </div>
                                 </div>
 
-                                @if($linkedLocation)
+                                @if(!empty($linkedLocation))
                                 <div class="col-lg-6 col-sm-6 col-md-6 col-xs-12">
                                     <div class="form-group label-floating">
                                         <label class="control-label">Usuario vinculado</label>
@@ -441,9 +575,9 @@
                                     <script>
                                         (function() {
                                             var map = L.map('mapBarrio').setView([8.2371, -73.3562], 15);
-                                            var linkedLocation = @json($linkedLocation);
+                                            var linkedLocation = @json($linkedLocation ?? null);
                                             var habitanteLabel = @json($habitante->nombre . ' ' . $habitante->apellido);
-                                            var barrioLabel = @json($barrio ? $barrio->nombre : 'Sin barrio asignado');
+                                            var barrioLabel = @json(isset($barrio) && $barrio ? $barrio->nombre : 'Sin barrio asignado');
 
                                             function buildLocationPopup() {
                                                 if (!linkedLocation) {
@@ -487,7 +621,7 @@
 
                                             @else
                                             // Si no hay GeoJSON, muestra la ubicación vinculada o un marcador genérico en Ocaña
-                                            @if($linkedLocation)
+                                            @if(!empty($linkedLocation))
                                             L.marker([linkedLocation.latitude, linkedLocation.longitude])
                                                 .addTo(map)
                                                 .bindPopup(buildLocationPopup())
@@ -676,6 +810,101 @@
             </div>
         </div>
     </section>
+</div>
+
+{{-- ══ MODAL PARA REGISTRAR INTERVENCIÓN / AVANCE DE FASE ══ --}}
+<div class="modal fade" id="modalEvolucion" tabindex="-1" role="dialog" aria-labelledby="modalEvolucionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('habitantes.evolucion.store', $habitante->id) }}">
+                @csrf
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title font-weight-bold" id="modalEvolucionLabel">
+                        <i class="fas fa-notes-medical mr-2"></i>Registrar Intervención / Avance
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="font-weight-bold">Fase de la Ruta <span class="text-danger">*</span></label>
+                        <select name="ruta" class="form-control" required>
+                            @foreach(\App\Models\EncuestaCaracterizacion::RUTAS as $rK => $rN)
+                                <option value="{{ $rK }}" {{ isset($latestEncuesta) && $latestEncuesta->ruta_sugerida == $rK ? 'selected' : '' }}>
+                                    {{ $rN }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold">Estado del Avance <span class="text-danger">*</span></label>
+                        <select name="estado_fase" class="form-control" required>
+                            <option value="en_proceso">En Progreso / En Curso</option>
+                            <option value="completada">Completada / Fase Superada con Éxito</option>
+                            <option value="pendiente">Pendiente / En Espera</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold">Detalle de la Intervención / Observaciones <span class="text-danger">*</span></label>
+                        <textarea name="observaciones" rows="4" class="form-control" placeholder="Ej: Se coordinó valoración con centro de salud; curación de lesiones y entrega de fórmula médica..." required></textarea>
+                        <small class="text-muted">Describe las acciones ejecutadas por el equipo interdisciplinario.</small>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary font-weight-bold">
+                        <i class="fas fa-save mr-1"></i> Guardar en Bitácora
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- ══ MODAL DE APROBACIÓN Y CERTIFICACIÓN DE EGRESO EXITOSO (100%) ══ --}}
+<div class="modal fade" id="modalAprobarProceso" tabindex="-1" role="dialog" aria-labelledby="modalAprobarProcesoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('habitantes.aprobarProceso', $habitante->id) }}">
+                @csrf
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title font-weight-bold" id="modalAprobarProcesoLabel">
+                        <i class="fas fa-trophy mr-2 text-warning"></i>Certificar Culminación Exitosa (100%)
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-success py-2 px-3 mb-3">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Esta acción certifica formalmente que <strong>{{ $habitante->nombre }} {{ $habitante->apellido }}</strong> ha cumplido las metas establecidas en las 5 rutas de reinserción social.
+                    </div>
+
+                    <div class="form-group">
+                        <label class="font-weight-bold">Concepto Técnico / Observación de Egreso <span class="text-danger">*</span></label>
+                        <textarea name="observacion_aprobacion" rows="4" class="form-control" 
+                                  placeholder="Ej: El ciudadano cumplió a cabalidad con su tratamiento médico, proceso psiquiátrico de estabilización, revinculación familiar efectiva e inserción en programa de capacitación laboral productiva..." required></textarea>
+                        <small class="text-muted">Este concepto aparecerá en la Ficha Técnica y Certificado Oficial de Egreso.</small>
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label class="font-weight-bold text-muted small">Profesional que emite la certificación:</label>
+                        <p class="mb-0 font-weight-bold text-dark">{{ Auth::user()->name }} ({{ Auth::user()->nombre_rol }})</p>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success font-weight-bold">
+                        <i class="fas fa-check-circle mr-1"></i> Confirmar y Emitir Certificación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 @endsection

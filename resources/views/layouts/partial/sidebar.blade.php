@@ -3,7 +3,7 @@
         <!-- Brand Logo -->
         <div class="contenedorlogosi">
             <div class="imglogo">
-                <a href="home" class="alog">
+                <a href="{{ route('home') }}" class="alog">
                     <img src="{{ asset('img/Recurso 3 (2).png') }}" alt="" class="col-20 col-md-12" style="width: 500px; height: 200px;">
                 </a>
             </div>
@@ -95,6 +95,12 @@
                                     </a>
                                 </li>
                             </ul>
+                        </li>
+                        <li class="nav-item palabritas">
+                            <a href="{{ route('encuestas.index') }}" class="nav-link palabritas {{ request()->routeIs('encuestas.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-brain text-warning"></i>
+                                <p>Rutas e IA Social</p>
+                            </a>
                         </li>
                         <li class="nav-item palabritas">
                             <a href="{{ route('sliders.index') }}" class="nav-link palabritas">

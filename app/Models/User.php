@@ -47,5 +47,31 @@ class User extends Authenticatable
         ];
     }
 
+    public const ROL_ADMIN = '1';
+    public const ROL_OPERADOR = '2';
+    public const ROL_CONSULTA = '0';
 
+    public function isAdmin(): bool
+    {
+        return (string)$this->rol === self::ROL_ADMIN;
+    }
+
+    public function isOperador(): bool
+    {
+        return (string)$this->rol === self::ROL_OPERADOR;
+    }
+
+    public function isConsulta(): bool
+    {
+        return (string)$this->rol === self::ROL_CONSULTA;
+    }
+
+    public function getNombreRolAttribute(): string
+    {
+        return match((string)$this->rol) {
+            self::ROL_ADMIN => 'Administrador',
+            self::ROL_OPERADOR => 'Operador / Brigadista',
+            default => 'Usuario de Consulta',
+        };
+    }
 }
