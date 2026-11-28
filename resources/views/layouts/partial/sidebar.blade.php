@@ -1,10 +1,9 @@
-<div class="menusidebar">
-    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
         <div class="contenedorlogosi">
             <div class="imglogo">
                 <a href="{{ route('home') }}" class="alog">
-                    <img src="{{ asset('img/Recurso 3 (2).png') }}" alt="" class="col-20 col-md-12" style="width: 500px; height: 200px;">
+                    <img src="{{ asset('img/Recurso 3 (2).png') }}" alt="AXIS Logo" class="img-fluid" style="max-width: 100%; max-height: 80px; object-fit: contain;">
                 </a>
             </div>
         </div>
@@ -119,4 +118,3 @@
             </div>
         </div>
     </aside>
-</div>

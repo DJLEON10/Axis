@@ -40,10 +40,8 @@
     @include('layouts.partial.topbar')
     @include('layouts.partial.sidebar')
 
-    {{-- ✅ AGREGA ESTO: botón hamburguesa visible en móvil --}}
-    <div class="">
-        @yield('content')
-    </div>
+    {{-- Contenido principal --}}
+    @yield('content')
 
     @include('layouts.partial.footer')
 </div>

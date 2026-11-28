@@ -45,6 +45,11 @@ class EvolucionRuta extends Model
         return EncuestaCaracterizacion::RUTAS[$this->ruta] ?? ucfirst($this->ruta);
     }
 
+    public function getEstadoAttribute(): ?string
+    {
+        return $this->estado_fase;
+    }
+
     public function getIconoRutaAttribute(): string
     {
         return EncuestaCaracterizacion::ICONOS_RUTAS[$this->ruta] ?? 'fas fa-circle';

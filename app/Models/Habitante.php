@@ -83,7 +83,7 @@ class Habitante extends Model
 
     public function evoluciones()
     {
-        return $this->hasMany(EvolucionRuta::class, 'habitante_id')->latest('fecha_intervencion');
+        return $this->hasMany(EvolucionRuta::class, 'habitante_id')->latest('fecha_intervencion')->latest('id');
     }
 
     public function aprobador()
@@ -108,11 +108,12 @@ class Habitante extends Model
         if ($this->relationLoaded('evoluciones')) {
             $evols = $this->evoluciones;
         } else {
-            $evols = $this->evoluciones()->get();
+            $evols = $this->evoluciones()->latest('fecha_intervencion')->latest('id')->get();
         }
 
         $ultimasPorRuta = $evols->groupBy('ruta')->map(function ($items) {
-            return $items->first()->estado;
+            $first = $items->first();
+            return $first->estado_fase ?? $first->estado ?? 'pendiente';
         });
 
         foreach ($rutas as $key => $default) {
