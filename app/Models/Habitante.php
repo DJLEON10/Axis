@@ -62,4 +62,14 @@ class Habitante extends Model
     {
         return $this->belongsTo(Location::class, 'id_location');
     }
+
+    public function encuestas()
+    {
+        return $this->hasMany(EncuestaCaracterizacion::class, 'habitante_id');
+    }
+
+    public function latestEncuesta()
+    {
+        return $this->hasOne(EncuestaCaracterizacion::class, 'habitante_id')->latestOfMany();
+    }
 }

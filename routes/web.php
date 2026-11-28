@@ -80,6 +80,15 @@ Route::resource('familiares', FamiliarController::class)->parameters([
 Route::get('getFamiliares', [FamiliarController::class, 'getFamiliares'])->name('getFamiliares');
 
 // ═══════════════════════════════════════════════════════════
+// ENCUESTAS DE CARACTERIZACIÓN Y MODELO DE IA
+// ═══════════════════════════════════════════════════════════
+Route::get('habitantes/{habitante}/encuesta/crear', [App\Http\Controllers\EncuestaController::class, 'create'])->name('encuestas.create');
+Route::post('habitantes/{habitante}/encuesta', [App\Http\Controllers\EncuestaController::class, 'store'])->name('encuestas.store');
+Route::get('encuestas/{encuesta}', [App\Http\Controllers\EncuestaController::class, 'show'])->name('encuestas.show');
+Route::post('encuestas/{encuesta}/decidir', [App\Http\Controllers\EncuestaController::class, 'decidir'])->name('encuestas.decidir');
+Route::post('encuestas/{encuesta}/recalcular', [App\Http\Controllers\EncuestaController::class, 'recalcularIA'])->name('encuestas.recalcular');
+
+// ═══════════════════════════════════════════════════════════
 // RUTAS DE LOCALIZACIÓN GPS EN TIEMPO REAL
 // ═══════════════════════════════════════════════════════════
 Route::get('gps', function () {

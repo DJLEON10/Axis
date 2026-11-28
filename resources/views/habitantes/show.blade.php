@@ -17,8 +17,11 @@
                 <div class="col-md-12">
                     <div class="card">
 
-                        <div class="card-header bg-secondary">
-                            <h3>@yield('title')</h3>
+                        <div class="card-header bg-secondary d-flex justify-content-between align-items-center">
+                            <h3 class="mb-0">@yield('title')</h3>
+                            <a href="{{ route('encuestas.create', $habitante->id) }}" class="btn btn-warning font-weight-bold shadow-sm">
+                                <i class="fas fa-robot mr-1"></i> {{ isset($latestEncuesta) && $latestEncuesta ? 'Re-evaluar Ruta IA' : 'Encuesta / Ruta IA' }}
+                            </a>
                         </div>
 
                         <div class="card-body">
@@ -133,6 +136,144 @@
                                     </div>
                                 </div>
                                 @endif
+                            </div>
+
+                            {{-- ══════════════════════════════════════════════════════════════ --}}
+                            {{-- ══ RUTA DE INSERCIÓN SOCIAL SUGERIDA POR INTELIGENCIA ARTIFICIAL ══ --}}
+                            {{-- ══════════════════════════════════════════════════════════════ --}}
+                            <div class="row mt-4 mb-3">
+                                <div class="col-12">
+                                    <div class="card card-outline card-primary shadow-sm" style="border-top: 4px solid #007bff;">
+                                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                            <h4 class="card-title text-primary font-weight-bold mb-0">
+                                                <i class="fas fa-brain mr-2"></i>Ruta de Inserción Social (Modelo IA)
+                                            </h4>
+                                            <div>
+                                                <a href="{{ route('encuestas.create', $habitante->id) }}" class="btn btn-primary btn-sm font-weight-bold shadow-sm">
+                                                    <i class="fas fa-clipboard-list mr-1"></i> {{ $latestEncuesta ? 'Nueva Encuesta / Re-evaluar' : 'Aplicar Encuesta de Caracterización' }}
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <div class="card-body">
+                                            @if(!$latestEncuesta)
+                                                <div class="text-center py-4">
+                                                    <div class="mb-3">
+                                                        <i class="fas fa-robot fa-3x text-muted"></i>
+                                                    </div>
+                                                    <h5 class="text-muted font-weight-bold">Aún no se ha generado la Ruta de Inserción para este habitante</h5>
+                                                    <p class="text-muted max-w-md mx-auto" style="max-width: 600px;">
+                                                        Diligencia la encuesta multidimensional de caracterización (médica, psiquiátrica, psicológica, familiar y laboral) para que el modelo de IA calcule la ruta prioritaria y el orden secuencial de atención.
+                                                    </p>
+                                                    <a href="{{ route('encuestas.create', $habitante->id) }}" class="btn btn-success btn-lg px-4 shadow">
+                                                        <i class="fas fa-clipboard-check mr-2"></i> Iniciar Encuesta de Caracterización
+                                                    </a>
+                                                </div>
+                                            @else
+                                                @php
+                                                    $p = $latestEncuesta->prediccion_ia;
+                                                    $rutas = \App\Models\EncuestaCaracterizacion::RUTAS;
+                                                    $iconos = \App\Models\EncuestaCaracterizacion::ICONOS_RUTAS;
+                                                @endphp
+
+                                                {{-- Alertas críticas si existen --}}
+                                                @if(!empty($p['alertas']))
+                                                    @foreach ($p['alertas'] as $a)
+                                                        <div class="alert alert-{{ ($a['nivel'] ?? '') === 'critica' ? 'danger' : 'warning' }} py-2 px-3 mb-3">
+                                                            <strong><i class="fas fa-exclamation-triangle mr-1"></i> {{ $a['titulo'] }}:</strong> {{ $a['detalle'] }}
+                                                        </div>
+                                                    @endforeach
+                                                @endif
+
+                                                <div class="row align-items-center mb-4">
+                                                    <div class="col-md-7">
+                                                        <div class="p-3 rounded" style="background: #eef6ff; border-left: 4px solid #007bff;">
+                                                            <span class="text-muted small text-uppercase font-weight-bold">1.ª Fase Prioritaria Recomendada:</span>
+                                                            <h3 class="text-primary font-weight-bold mb-1 mt-1">
+                                                                <i class="{{ $iconos[$latestEncuesta->ruta_sugerida] ?? 'fas fa-check' }} mr-2"></i>
+                                                                {{ $rutas[$latestEncuesta->ruta_sugerida] ?? ucfirst($latestEncuesta->ruta_sugerida) }}
+                                                                @if(($p['origen'] ?? '') === 'regla_critica')
+                                                                    <span class="badge badge-danger ml-2" style="font-size: 0.75rem;">Triaje Crítico</span>
+                                                                @else
+                                                                    <span class="badge badge-success ml-2" style="font-size: 0.75rem;">IA Machine Learning</span>
+                                                                @endif
+                                                            </h3>
+                                                            <p class="mb-0 text-muted small">
+                                                                Evaluada el {{ optional($latestEncuesta->fecha_encuesta)->format('d/m/Y H:i') }} por {{ $latestEncuesta->encuestador?->name ?? 'Profesional' }}
+                                                                · Certeza: <strong>{{ round(($latestEncuesta->confianza_ia ?? 0.85) * 100) }}%</strong>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-md-5 mt-3 mt-md-0">
+                                                        <div class="p-3 border rounded bg-light">
+                                                            <span class="text-muted small text-uppercase font-weight-bold">Ruta Decidida por el Profesional:</span>
+                                                            <h5 class="text-success font-weight-bold mb-1 mt-1">
+                                                                <i class="fas fa-user-check mr-1"></i>
+                                                                {{ $rutas[$latestEncuesta->ruta_decidida] ?? 'Pendiente de definir' }}
+                                                            </h5>
+                                                            @if($latestEncuesta->motivo_decision)
+                                                                <p class="mb-0 text-muted small text-truncate" title="{{ $latestEncuesta->motivo_decision }}">
+                                                                    <em>"{{ $latestEncuesta->motivo_decision }}"</em>
+                                                                </p>
+                                                            @endif
+                                                            <a href="{{ route('encuestas.show', $latestEncuesta->id) }}" class="btn btn-outline-primary btn-xs mt-2">
+                                                                <i class="fas fa-eye mr-1"></i> Ver Resultados y Justificación
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {{-- TIMELINE SECUENCIAL VISUAL DE LAS 5 RUTAS --}}
+                                                <h6 class="font-weight-bold text-secondary mb-3">
+                                                    <i class="fas fa-stream mr-1"></i> Secuencia Completa de Inserción Social Sugerida:
+                                                </h6>
+
+                                                <div class="row">
+                                                    @foreach(($p['orden'] ?? ['medica', 'psiquiatrica', 'psicologica', 'familiar', 'laboral']) as $idx => $rKey)
+                                                        @php
+                                                            $urgencia = round(($p['probabilidades'][$rKey] ?? 0) * 100);
+                                                            $isFirst = ($idx === 0);
+                                                        @endphp
+                                                        <div class="col-md mb-2">
+                                                            <div class="card h-100 text-center border {{ $isFirst ? 'border-primary' : 'border-light' }} shadow-none" style="background: {{ $isFirst ? '#f4f8ff' : '#fafafa' }};">
+                                                                <div class="card-body p-2">
+                                                                    <div class="badge {{ $isFirst ? 'badge-primary' : 'badge-secondary' }} mb-2">
+                                                                        Paso {{ $idx + 1 }}
+                                                                    </div>
+                                                                    <div class="mb-1" style="font-size: 1.5rem;">
+                                                                        <i class="{{ $iconos[$rKey] ?? 'fas fa-circle' }}"></i>
+                                                                    </div>
+                                                                    <strong style="font-size: 0.85rem; display: block; min-height: 38px;">
+                                                                        {{ $rutas[$rKey] ?? ucfirst($rKey) }}
+                                                                    </strong>
+                                                                    <div class="progress mt-2 mb-1" style="height: 4px;">
+                                                                        <div class="progress-bar {{ $isFirst ? 'bg-primary' : 'bg-info' }}" style="width: {{ max(10, $urgencia) }}%"></div>
+                                                                    </div>
+                                                                    <small class="text-muted">{{ $urgencia }}% urgencia</small>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        @if(!$loop->last)
+                                                            <div class="col-auto d-none d-md-flex align-items-center px-0 text-muted">
+                                                                <i class="fas fa-chevron-right"></i>
+                                                            </div>
+                                                        @endif
+                                                    @endforeach
+                                                </div>
+
+                                                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-history mr-1"></i> Total de valoraciones realizadas a este habitante: <strong>{{ $encuestas->count() }}</strong>
+                                                    </small>
+                                                    <a href="{{ route('encuestas.show', $latestEncuesta->id) }}" class="btn btn-info btn-sm">
+                                                        <i class="fas fa-file-medical-alt mr-1"></i> Ver Informe Completo de la IA
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             {{-- ══ DATOS DE UBICACIÓN ══ --}}

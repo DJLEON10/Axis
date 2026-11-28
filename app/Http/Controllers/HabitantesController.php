@@ -150,7 +150,8 @@ class HabitantesController extends Controller
 
 
             DB::commit();
-            return redirect()->route('habitantes.index')->with('successMsg', 'El registro se guardó exitosamente');
+            return redirect()->route('habitantes.show', $habitante->id)
+                ->with('successMsg', 'Habitante registrado exitosamente. Ahora puedes aplicar la Encuesta de Caracterización para calcular su Ruta de Inserción con IA.');
         } catch (Exception $e) {
             DB::rollBack();
             return redirect()->back()->with('errorMsg', 'Error al registrar la información');
@@ -158,51 +159,57 @@ class HabitantesController extends Controller
     }
 
     public function show(Habitante $habitante)
-{
-    $habitante->loadMissing([
-        'ciudad.departamento.pais',
-        'tipodocumento',
-        'comuna',
-        'barrio',
-        'location.user',
-    ]);
+    {
+        $habitante->loadMissing([
+            'ciudad.departamento.pais',
+            'tipodocumento',
+            'comuna',
+            'barrio',
+            'location.user',
+            'latestEncuesta.profesionalDecisor',
+            'latestEncuesta.encuestador',
+            'encuestas',
+        ]);
 
-    $departamento = $habitante->ciudad?->departamento;
-    $pais = $departamento?->pais;
-    $tipoDocumento = $habitante->tipodocumento;
-    $comuna = $habitante->comuna;
-    $barrio = $habitante->barrio;
-    $linkedLocation = $habitante->location ? [
-        'id' => $habitante->location->id,
-        'user_id' => $habitante->location->user_id,
-        'user_name' => $habitante->location->user?->name,
-        'user_email' => $habitante->location->user?->email,
-        'latitude' => (float) $habitante->location->latitude,
-        'longitude' => (float) $habitante->location->longitude,
-        'accuracy' => (float) ($habitante->location->accuracy ?? 0),
-        'speed' => (float) ($habitante->location->speed ?? 0),
-        'heading' => (float) ($habitante->location->heading ?? 0),
-        'device_name' => $habitante->location->device_name,
-        'is_active' => (bool) $habitante->location->is_active,
-        'updated_at' => optional($habitante->location->updated_at)->toIso8601String(),
-        'updated_at_human' => optional($habitante->location->updated_at)->format('d/m/Y H:i:s'),
-    ] : null;
+        $departamento = $habitante->ciudad?->departamento;
+        $pais = $departamento?->pais;
+        $tipoDocumento = $habitante->tipodocumento;
+        $comuna = $habitante->comuna;
+        $barrio = $habitante->barrio;
+        $latestEncuesta = $habitante->latestEncuesta;
+        $encuestas = $habitante->encuestas;
+        $linkedLocation = $habitante->location ? [
+            'id' => $habitante->location->id,
+            'user_id' => $habitante->location->user_id,
+            'user_name' => $habitante->location->user?->name,
+            'user_email' => $habitante->location->user?->email,
+            'latitude' => (float) $habitante->location->latitude,
+            'longitude' => (float) $habitante->location->longitude,
+            'accuracy' => (float) ($habitante->location->accuracy ?? 0),
+            'speed' => (float) ($habitante->location->speed ?? 0),
+            'heading' => (float) ($habitante->location->heading ?? 0),
+            'device_name' => $habitante->location->device_name,
+            'is_active' => (bool) $habitante->location->is_active,
+            'updated_at' => optional($habitante->location->updated_at)->toIso8601String(),
+            'updated_at_human' => optional($habitante->location->updated_at)->format('d/m/Y H:i:s'),
+        ] : null;
 
-    // 👇 Solo el barrio del habitante
-    $geojsonBarrio = null;
-    if ($barrio && $barrio->geojson_path) {
-        $path = public_path($barrio->geojson_path);
-        if (file_exists($path)) {
-            $geojsonBarrio = json_decode(file_get_contents($path), true);
+        // 👇 Solo el barrio del habitante
+        $geojsonBarrio = null;
+        if ($barrio && $barrio->geojson_path) {
+            $path = public_path($barrio->geojson_path);
+            if (file_exists($path)) {
+                $geojsonBarrio = json_decode(file_get_contents($path), true);
+            }
         }
-    }
 
-    return view('habitantes.show', compact(
-        'habitante', 'departamento', 'pais',
-        'tipoDocumento', 'barrio', 'comuna',
-        'geojsonBarrio', 'linkedLocation'
-    ));
-}
+        return view('habitantes.show', compact(
+            'habitante', 'departamento', 'pais',
+            'tipoDocumento', 'barrio', 'comuna',
+            'geojsonBarrio', 'linkedLocation',
+            'latestEncuesta', 'encuestas'
+        ));
+    }
 
     public function edit(Habitante $habitante)
     {

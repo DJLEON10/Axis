@@ -52,6 +52,11 @@
                 <i class="fas fa-eye"></i>
             </a>
 
+            <a href="{{ route('encuestas.create', $habitante->id) }}"
+                class="btn btn-warning btn-sm mx-1" title="Encuesta y Ruta IA">
+                <i class="fas fa-robot"></i>
+            </a>
+
             @if(Auth::user()->rol != '0')
             <form action="{{ route('habitantes.destroy', $habitante->id) }}"
                 method="POST" class="d-inline delete-form">
